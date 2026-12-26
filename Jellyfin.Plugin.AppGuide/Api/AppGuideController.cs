@@ -33,13 +33,14 @@ public class AppGuideController : ControllerBase
         Response.Headers.Vary = "User-Agent";
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers["Referrer-Policy"] = "no-referrer";
-        Response.Headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self' https: data:; font-src https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'nonce-" + nonce + "'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self' https: data:; font-src https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'nonce-" + nonce + "'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
         var view = new GuidePage.View(
             site,
             string.IsNullOrEmpty(device) ? Devices.Guess(Request.Headers.UserAgent) : device.ToLowerInvariant(),
             Plugin.Instance?.QuickConnectOn ?? false,
             nonce,
-            cssHref);
+            cssHref,
+            Request.PathBase.ToUriComponent().TrimEnd('/') + "/web/");
         return Content(GuidePage.Render(cfg, view), "text/html; charset=utf-8", Encoding.UTF8);
     }
 

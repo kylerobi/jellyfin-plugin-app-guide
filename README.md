@@ -4,7 +4,7 @@ A public page at `https://your-jellyfin/guide` that shows your users how to watc
 
 - **A guide for every device:** iPhone and iPad, Android, Apple TV, Android TV and Google TV, Fire TV, Roku, Samsung, LG, Xbox, and Windows, Mac and Linux. The page opens on the visitor's own device. Link straight to one with `/guide?device=roku` (`iphone`, `android`, `appletv`, `androidtv`, `firetv`, `roku`, `samsung`, `lg`, `computer`, `xbox`).
 - **Your recommended apps:** each way to watch is an option people click to see its steps, with the first marked as recommended. Every device starts with an app. Change it, add alternatives or hide a device from **Dashboard → Jellyfin App Guide**; the steps are written around whatever you pick.
-- **Website as an app:** on iPhone, iPad and Android, adding your Jellyfin website to the home screen is the recommended option. You can turn it off.
+- **Website as an app:** on iPhone, iPad and Android, adding your Jellyfin website to the home screen is the recommended option, with an **Add to home screen** button. On Android it installs the web app when the browser allows it; on iPhone and iPad, which don't let websites do that, it shows the two taps to finish. You can turn it off.
 - **Quick Connect:** if it's on for your server, the TV guides explain how to sign in without typing a password on the remote.
 - **Sign-in link (optional):** adds a "How to watch on your devices" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
 
