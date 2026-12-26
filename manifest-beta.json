@@ -2,8 +2,8 @@
   {
     "guid": "4436b420-d0ed-41e4-8c63-80342fafaeaa",
     "name": "Jellyfin App Guide",
-    "description": "A public page for your users with the Jellyfin apps you recommend and step-by-step instructions for adding your Jellyfin website to a phone or tablet's home screen. Edit the app list from the dashboard; an optional link can be added to the sign-in page.",
-    "overview": "A page recommending Jellyfin apps, with add-to-home-screen steps.",
+    "description": "Adds a public page at /guide where people pick their device and follow short steps to start watching. Covers iPhone, Android, Apple TV, Android TV, Fire TV, Roku, Samsung, LG, Xbox and computers, each with recommended apps you can change. Includes adding your server to a phone's home screen like an app, and signing in with Quick Connect when it's turned on. You can link to the guide from the sign-in page, the sidebar menu (Custom Menu Links), and account emails and the welcome guide (Account Requests).",
+    "overview": "Shows your users how to watch on their phone, TV or computer.",
     "owner": "kylerobi",
     "category": "General",
     "versions": [
