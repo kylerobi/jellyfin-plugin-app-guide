@@ -225,12 +225,12 @@ internal static class GuidePage
 
     private static string BrowserSteps(string site) => Steps(
         Step("Open Jellyfin in your browser", "Bookmark the page so it's easy to find again.", Button(site + "/web/", "Open Jellyfin")),
-        Step("Sign in and start watching", "Use the username and password you were given for this server."));
+        Step("Sign in and start watching", "Use your Jellyfin username and password."));
 
     private static string WebAppSteps(Device d, string site)
     {
         var open = Button(site + "/web/", "Open Jellyfin");
-        var signIn = Step("Sign in and start watching", "Open Jellyfin from your home screen and use the username and password you were given for this server.");
+        var signIn = Step("Sign in and start watching", "Open Jellyfin from your home screen and sign in with your Jellyfin username and password.");
         return AddButton(d) + (d.Key == "iphone"
             ? Steps(
                 Step("Open Jellyfin in Safari", "Use Safari for this, even if you normally use another browser.", open),
@@ -285,7 +285,7 @@ internal static class GuidePage
         return Steps(
             Step("Install " + E(app.Name), install + note, button),
             Step("Enter the server address", "Open the app. When it asks for a server, enter this address exactly:", Address(site)),
-            Step("Sign in and start watching", "Use the username and password you were given for this server.", tip));
+            Step("Sign in and start watching", "Use your Jellyfin username and password.", tip));
     }
 
     private static string Steps(params string[] steps) => "<ol class=\"steps\">" + string.Concat(steps) + "</ol>";
