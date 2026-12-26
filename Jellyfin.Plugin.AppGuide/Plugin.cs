@@ -41,6 +41,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// <summary>Gets a value indicating whether this server accepts Quick Connect.</summary>
     internal bool QuickConnectOn => _serverConfig.Configuration.QuickConnectAvailable;
 
+    /// <summary>Gets the server name from Dashboard → General, or "Jellyfin" when none is set.</summary>
+    internal string ServerName => _serverConfig.Configuration.ServerName is { } name && !string.IsNullOrWhiteSpace(name) ? name.Trim() : "Jellyfin";
+
     public override void UpdateConfiguration(BasePluginConfiguration configuration)
     {
         base.UpdateConfiguration(configuration);

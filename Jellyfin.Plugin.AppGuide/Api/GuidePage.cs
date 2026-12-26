@@ -113,13 +113,15 @@ internal static class GuidePage
     /// <param name="Nonce">Allows the page's own script.</param>
     /// <param name="CssHref">The custom CSS, if any.</param>
     /// <param name="WebPath">Jellyfin's web client on the address this page was opened at.</param>
-    internal sealed record View(string SiteUrl, string? Device, bool QuickConnect, string Nonce, string? CssHref, string WebPath);
+    /// <param name="ServerName">What the guide calls this server.</param>
+    internal sealed record View(string SiteUrl, string? Device, bool QuickConnect, string Nonce, string? CssHref, string WebPath, string ServerName);
 
     internal static string Render(PluginConfiguration cfg, View view)
     {
         var title = string.IsNullOrWhiteSpace(cfg.Title) ? DefaultTitle : cfg.Title.Trim();
         var intro = string.IsNullOrWhiteSpace(cfg.Intro) ? DefaultIntro : cfg.Intro.Trim();
         var site = view.SiteUrl.TrimEnd('/');
+        var server = E(view.ServerName);
 
         var shown = Devices.All
             .Select(d => (Device: d, Settings: Devices.For(d, cfg)))
@@ -151,7 +153,7 @@ internal static class GuidePage
             // Jellyfin's own web app details: adding this page to a home screen adds Jellyfin.
             sb.Append("<link rel=\"manifest\" href=\"").Append(E(view.WebPath)).Append("manifest.json\">")
               .Append("<link rel=\"apple-touch-icon\" href=\"").Append(E(view.WebPath)).Append("favicons/touchicon512.png\">")
-              .Append("<meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"Jellyfin\">");
+              .Append("<meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"").Append(E(view.ServerName)).Append("\">");
         }
 
         sb.Append("</head><body data-site=\"").Append(E(site)).Append("\"><main><h1>").Append(E(title)).Append("</h1><p class=\"lead\">").Append(E(intro)).Append("</p>");
@@ -172,7 +174,7 @@ internal static class GuidePage
         foreach (var (d, settings) in shown)
         {
             sb.Append("<section class=\"guide\" id=\"g-").Append(d.Key).Append("\">");
-            Guide(sb, d, settings.Apps, cfg.ShowWebApp, site, view.QuickConnect);
+            Guide(sb, d, settings.Apps, cfg.ShowWebApp, site, server, view.QuickConnect);
             sb.Append("</section>");
         }
 
@@ -183,17 +185,18 @@ internal static class GuidePage
     /// <summary>One way to watch on a device: a row people click to see its steps.</summary>
     private sealed record Option(string Title, string Summary, string Steps);
 
-    private static void Guide(StringBuilder sb, Device d, IReadOnlyList<GuideApp> apps, bool webApp, string site, bool quickConnect)
+    // The server name is already encoded in every method below.
+    private static void Guide(StringBuilder sb, Device d, IReadOnlyList<GuideApp> apps, bool webApp, string site, string server, bool quickConnect)
     {
         // The first option is the recommended one: the website where it works well, otherwise the first app.
         var web = d.Kind switch
         {
-            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site)),
-            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site)),
+            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site, server)),
+            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site, server)),
             _ => null
         };
         var several = apps.Count + (web is null ? 0 : 1) > 1;
-        var options = apps.Select(a => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several))).ToList();
+        var options = apps.Select(a => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, server, quickConnect, !several))).ToList();
         if (web is not null)
         {
             options.Insert(0, web);
@@ -223,22 +226,22 @@ internal static class GuidePage
         }
     }
 
-    private static string BrowserSteps(string site) => Steps(
-        Step("Open Jellyfin in your browser", "Bookmark the page so it's easy to find again.", Button(site + "/web/", "Open Jellyfin")),
-        Step("Sign in and start watching", "Use your Jellyfin username and password."));
+    private static string BrowserSteps(string site, string server) => Steps(
+        Step("Open " + server + " in your browser", "Bookmark the page so it's easy to find again.", Button(site + "/web/", "Open " + WebUtility.HtmlDecode(server))),
+        Step("Sign in and start watching", "Use your " + server + " username and password."));
 
-    private static string WebAppSteps(Device d, string site)
+    private static string WebAppSteps(Device d, string site, string server)
     {
-        var open = Button(site + "/web/", "Open Jellyfin");
-        var signIn = Step("Sign in and start watching", "Open Jellyfin from your home screen and sign in with your Jellyfin username and password.");
+        var open = Button(site + "/web/", "Open " + WebUtility.HtmlDecode(server));
+        var signIn = Step("Sign in and start watching", "Open it from your home screen and sign in with your " + server + " username and password.");
         return AddButton(d) + (d.Key == "iphone"
             ? Steps(
-                Step("Open Jellyfin in Safari", "Use Safari for this, even if you normally use another browser.", open),
+                Step("Open " + server + " in Safari", "Use Safari for this, even if you normally use another browser.", open),
                 Step("Tap Share " + ShareIcon, "If you don't see it, tap the <b>•••</b> button next to the address first."),
                 Step("Tap Add to Home Screen", "You may need to scroll down. If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>."),
                 signIn)
             : Steps(
-                Step("Open Jellyfin in Chrome", "Other browsers work too, but their menus look a little different.", open),
+                Step("Open " + server + " in Chrome", "Other browsers work too, but their menus look a little different.", open),
                 Step("Tap the ⋮ menu", "It's in the top corner of the screen."),
                 Step("Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm."),
                 signIn));
@@ -263,7 +266,7 @@ internal static class GuidePage
             + "<button type=\"button\" class=\"btn quiet\" data-close>Close</button></dialog>";
     }
 
-    private static string AppSteps(Device d, GuideApp app, string site, bool quickConnect, bool withNote)
+    private static string AppSteps(Device d, GuideApp app, string site, string server, bool quickConnect, bool withNote)
     {
         var name = "<b>" + E(app.Name) + "</b>";
         var note = withNote && !string.IsNullOrWhiteSpace(app.Note) ? " " + E(app.Note) : string.Empty;
@@ -285,7 +288,7 @@ internal static class GuidePage
         return Steps(
             Step("Install " + E(app.Name), install + note, button),
             Step("Enter the server address", "Open the app. When it asks for a server, enter this address exactly:", Address(site)),
-            Step("Sign in and start watching", "Use your Jellyfin username and password.", tip));
+            Step("Sign in and start watching", "Use your " + server + " username and password.", tip));
     }
 
     private static string Steps(params string[] steps) => "<ol class=\"steps\">" + string.Concat(steps) + "</ol>";

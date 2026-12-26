@@ -40,7 +40,8 @@ public class AppGuideController : ControllerBase
             Plugin.Instance?.QuickConnectOn ?? false,
             nonce,
             cssHref,
-            Request.PathBase.ToUriComponent().TrimEnd('/') + "/web/");
+            Request.PathBase.ToUriComponent().TrimEnd('/') + "/web/",
+            Plugin.Instance?.ServerName ?? "Jellyfin");
         return Content(GuidePage.Render(cfg, view), "text/html; charset=utf-8", Encoding.UTF8);
     }
 
