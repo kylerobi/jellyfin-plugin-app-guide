@@ -39,6 +39,7 @@ internal static class GuidePage
         .steps>li:not(:last-child)::after{content:"";position:absolute;left:1.05rem;top:2.3rem;bottom:.5rem;width:1px;background:var(--line)}
         .btn{display:inline-block;margin-top:.8rem;padding:.6rem 1.35rem;border:0;border-radius:var(--btn-radius);background:var(--acc);color:var(--on-acc);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
         .btn:hover{background:var(--acc2)}
+        .btns{display:flex;flex-wrap:wrap;gap:0 .6rem}
         .btn.quiet{background:var(--field);color:var(--fg)}
         .btn.quiet:hover{background:var(--field);filter:brightness(1.25)}
         .addr{display:flex;align-items:center;gap:.6rem;margin-top:.8rem;padding:.35rem .35rem .35rem 1rem;min-height:3.1rem;background:var(--field);border-radius:min(var(--radius),12px)}
@@ -150,19 +151,19 @@ internal static class GuidePage
 
     private static void Guide(StringBuilder sb, Device d, IReadOnlyList<GuideApp> apps, bool webApp, string site, bool quickConnect)
     {
-        // Best first. The website leads where it works well: no store, and no address to type.
-        var options = new List<Option>();
-        if (d.Kind == DeviceKind.Computer)
+        // The first app is the recommended one. The website comes right after it, or leads when there are no apps.
+        var web = d.Kind switch
         {
-            options.Add(new Option("Your web browser", "Nothing to install.", BrowserSteps(site)));
-        }
-        else if (d.Kind == DeviceKind.Phone && webApp)
+            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site)),
+            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site)),
+            _ => null
+        };
+        var several = apps.Count + (web is null ? 0 : 1) > 1;
+        var options = apps.Select(a => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several))).ToList();
+        if (web is not null)
         {
-            options.Add(new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site)));
+            options.Insert(Math.Min(1, options.Count), web);
         }
-
-        var several = options.Count + apps.Count > 1;
-        options.AddRange(apps.Select(a => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several))));
 
         sb.Append("<h2>Watch on your ").Append(E(d.Noun)).Append("</h2>");
         if (!several)
@@ -220,7 +221,9 @@ internal static class GuidePage
             DeviceKind.Phone => "Get " + name + " from the " + E(d.Store) + ".",
             _ => "Download " + name + " and install it."
         };
-        var button = IsWebLink(app.Url) ? Button(app.Url, tv ? "See it in the store" : "Get " + app.Name, tv) : string.Empty;
+        var button = d.Kind == DeviceKind.Computer && app.Url == Devices.MoonfinComputer
+            ? "<div class=\"btns\">" + string.Concat(Devices.MoonfinDownloads.Select(x => Button(x.Url, x.System))) + "</div>"
+            : IsWebLink(app.Url) ? Button(app.Url, tv ? "See it in the store" : "Get " + app.Name, tv) : string.Empty;
         var tip = tv && quickConnect
             ? "<p class=\"tip\"><b>Skip typing with the remote.</b> If the app offers Quick Connect, choose it and your TV shows a code. Then open <a href=\"" + E(site) + "/web/#/quickconnect\">Quick Connect</a> on your phone, sign in, and enter the code.</p>"
             : string.Empty;
