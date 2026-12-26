@@ -1,14 +1,14 @@
 /* Matches a Jellyfin sign-in screen: the server's splash image drifting behind a dark box with green pill buttons.
-   The box is nearly solid and blurs what's behind it, so the text stays easy to read over busy posters.
+   The box is slightly see-through and blurs what's behind it, so the text stays easy to read over busy posters.
    Change the greens (--acc, --acc2, --line-acc) to your theme colour. */
 html:root {
   --bg: #000;
-  --box: #0b0d0cf0;
-  --card: #1a1d1c;
-  --field: #2b2f2d;
+  --box: #0b0d0cc7; /* last two characters: how solid the box is (ff = solid) */
+  --card: #ffffff0d;
+  --field: #ffffff17;
   --line: #ffffff24;
   --fg: #fff;
-  --dim: #c9cdcb;
+  --dim: #d6dad8;
   --acc: #096b48;
   --acc2: #0e8a5d;
   --on-acc: #fff;
