@@ -21,6 +21,7 @@ internal static class GuidePage
         body{margin:0;color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:clamp(12px,4vw,48px) 12px}
         main{max-width:54rem;margin:0 auto;background:var(--box);border-radius:var(--radius);padding:clamp(12px,4vw,40px)}
         h1{font-size:clamp(1.9rem,6vw,2.75rem);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0 0 .35em;text-wrap:balance}
+        .joined{display:flex;align-items:center;gap:.75rem;margin:0 0 1.75rem;padding:.9rem 1.1rem;background:var(--card);border:1px solid var(--acc);border-radius:var(--radius)}.joined svg{flex:none;width:1.4rem;height:1.4rem;color:var(--acc2,var(--acc))}
         .lead{color:var(--dim);font-size:clamp(1.02rem,2.6vw,1.15rem);margin:0 0 2rem;max-width:36em;text-wrap:pretty}
         .pick{position:absolute;opacity:0;pointer-events:none}
         .devices{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}
@@ -122,7 +123,7 @@ internal static class GuidePage
     /// <param name="CssHref">The custom CSS, if any.</param>
     /// <param name="WebPath">Jellyfin's web client on the address this page was opened at.</param>
     /// <param name="ServerName">What the guide calls this server.</param>
-    internal sealed record View(string SiteUrl, string? Device, bool QuickConnect, string Nonce, string? CssHref, string WebPath, string ServerName);
+    internal sealed record View(string SiteUrl, string? Device, bool QuickConnect, string Nonce, string? CssHref, string WebPath, string ServerName, bool Joined);
 
     internal static string Render(PluginConfiguration cfg, View view)
     {
@@ -164,7 +165,7 @@ internal static class GuidePage
               .Append("<meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"").Append(E(view.ServerName)).Append("\">");
         }
 
-        sb.Append("</head><body data-site=\"").Append(E(site)).Append("\"><main><h1>").Append(E(title)).Append("</h1><p class=\"lead\">").Append(E(intro)).Append("</p>");
+        sb.Append("</head><body data-site=\"").Append(E(site)).Append("\"><main>").Append(view.Joined ? "<p class=\"joined\" role=\"status\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg><span><b>Your " + server + " account is ready.</b> Set up your devices below.</span></p>" : string.Empty).Append("<h1>").Append(E(title)).Append("</h1><p class=\"lead\">").Append(E(intro)).Append("</p>");
 
         foreach (var (d, _) in shown)
         {

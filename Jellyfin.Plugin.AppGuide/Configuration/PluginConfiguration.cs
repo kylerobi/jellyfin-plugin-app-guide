@@ -40,9 +40,6 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether Account Requests' welcome guide gets a step with a guide link.</summary>
     public bool WelcomeGuideLink { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether Wizarr Invites shows a guide link on its sign-up steps.</summary>
-    public bool InviteLink { get; set; }
-
     /// <summary>
     /// Gets or sets CSS added after the guide's own styles. Anyone who opens the guide downloads it, so it must not
     /// contain anything private.

@@ -14,7 +14,7 @@ public class AppGuideController : ControllerBase
 {
     [HttpGet]
     [HttpHead]
-    public IActionResult Get([FromQuery] string? device = null)
+    public IActionResult Get([FromQuery] string? device = null, [FromQuery] string? joined = null)
     {
         var cfg = Plugin.Instance?.Configuration ?? new PluginConfiguration();
         var site = Uri.TryCreate(cfg.PublicUrl?.Trim(), UriKind.Absolute, out var u)
@@ -42,7 +42,8 @@ public class AppGuideController : ControllerBase
             nonce,
             cssHref,
             Request.PathBase.ToUriComponent().TrimEnd('/') + "/web/",
-            Plugin.Instance?.ServerName ?? "Jellyfin");
+            Plugin.Instance?.ServerName ?? "Jellyfin",
+            joined == "1");
         return Content(GuidePage.Render(cfg, view), "text/html; charset=utf-8", Encoding.UTF8);
     }
 

@@ -9,7 +9,7 @@
                 #AppGuideConfigPage form { max-width: 50em; }
                 #AppGuideConfigPage .ag-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6em 1em; margin: 0 0 1.6em; }
                 #AppGuideConfigPage .ag-top h2 { margin: 0; }
-                #AppGuideConfigPage .ag-top a.ag-url { color: #00a4dc; word-break: break-all; }
+                #AppGuideConfigPage .ag-top a.ag-url, #AppGuideConfigPage a.ag-link { color: #00a4dc; word-break: break-all; }
                 #AppGuideConfigPage .ag-top button, #AppGuideConfigPage .ag-row button { margin: 0; }
                 #AppGuideConfigPage h3 { margin: 1.6em 0 .6em; font-size: 1.1em; font-weight: 600; }
                 #AppGuideConfigPage .inputContainer { margin: 0 0 1em; }
@@ -78,7 +78,7 @@
                 <div data-place="SidebarLink" data-plugin="Custom Menu Links"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="SidebarLink" /><span>Sidebar menu</span></label><div class="fieldDescription"></div></div>
                 <div data-place="ApprovalEmailLink" data-plugin="Account Requests"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ApprovalEmailLink" /><span>Email when an account is approved</span></label><div class="fieldDescription"></div></div>
                 <div data-place="WelcomeGuideLink" data-plugin="Account Requests"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="WelcomeGuideLink" /><span>Welcome guide for new accounts</span></label><div class="fieldDescription"></div></div>
-                <div data-place="InviteLink" data-plugin="Wizarr Invites"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="InviteLink" /><span>Setup steps after joining with an invite</span></label><div class="fieldDescription"></div></div>
+                <p class="ag-lead" id="InviteNote" hidden>People who join with an invite can get the guide too. Choose how in <a class="ag-link" id="InviteNoteLink">Wizarr Invites</a>, on its Sign-in and setup tab.</p>
 
                 <details>
                     <summary>Custom CSS and server address</summary>
@@ -103,7 +103,7 @@
         (function () {
             var pluginId = '4436b420-d0ed-41e4-8c63-80342fafaeaa';
             var page = document.querySelector('#AppGuideConfigPage');
-            var checks = ['ShowWebApp', 'ShowLoginLink', 'SidebarLink', 'ApprovalEmailLink', 'WelcomeGuideLink', 'InviteLink'];
+            var checks = ['ShowWebApp', 'ShowLoginLink', 'SidebarLink', 'ApprovalEmailLink', 'WelcomeGuideLink'];
             var fields = [['Name', 'App name'], ['Url', 'Store link'], ['Note', 'Note']];
             var defaults = null;
             var devices = [];
@@ -205,6 +205,8 @@
 
             // Says which plugin adds each link, and switches off the places whose plugin isn't here.
             function showPlaces(states) {
+                $('InviteNote').hidden = states.InviteSteps !== 'ready';
+                $('InviteNoteLink').href = '#/configurationpage?name=' + encodeURIComponent('Wizarr Invites');
                 page.querySelectorAll('[data-place]').forEach(function (el) {
                     var state = states[el.getAttribute('data-place')];
                     var plugin = el.getAttribute('data-plugin');

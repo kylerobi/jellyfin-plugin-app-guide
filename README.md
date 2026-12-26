@@ -11,7 +11,7 @@ A public page at `https://your-jellyfin/guide` that shows your users how to watc
 - **Links in other plugins (optional):** tick a place in the settings and the guide adds its own link there; untick it and the link is taken out again. Nothing else in those plugins' settings changes.
   - Sidebar menu, through [Custom Menu Links](https://github.com/kylerobi/jellyfin-plugin-custom-menu-links)
   - Approval email and welcome guide, through [Account Requests](https://github.com/kylerobi/jellyfin-plugin-account-requests)
-  - Invite setup steps, through [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr): links to Jellyfin's download page open the guide instead
+- **After an invite (optional):** [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr) can open the guide from Wizarr's setup steps or instead of them. Choose which in that plugin's settings, on the Sign-in and setup tab.
 
 - **Custom CSS:** the page uses Jellyfin's default dark look. Custom CSS is added after it; the quickest way is to change the variables on `html:root` (`--bg --box --card --field --line --fg --dim --acc --acc2 --on-acc --radius --btn-radius`). [examples/sign-in-screen.css](examples/sign-in-screen.css) puts the server's splash image behind a dark box with green buttons. Anyone who opens the guide can read the CSS.
 

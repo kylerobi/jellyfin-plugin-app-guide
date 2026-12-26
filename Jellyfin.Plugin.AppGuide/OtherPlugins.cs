@@ -13,8 +13,8 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.AppGuide;
 
 /// <summary>
-/// Puts a link to the guide in the settings of other plugins: the sidebar (Custom Menu Links), the approval email and
-/// welcome guide (Account Requests) and the sign-up steps (Wizarr Invites). Plugins can't reference each other's DLLs,
+/// Puts a link to the guide in the settings of other plugins: the sidebar (Custom Menu Links) and the approval email and
+/// welcome guide (Account Requests). Wizarr Invites has its own setting for the guide. Plugins can't reference each other's DLLs,
 /// so their settings are reached by name. A link is only taken out again when its box is unticked, and nothing else in
 /// those settings is touched.
 /// </summary>
@@ -43,7 +43,7 @@ internal static class OtherPlugins
         SidebarLink = State(MenuLinks, "Links"),
         ApprovalEmailLink = State(AccountRequests, "ApproveBody"),
         WelcomeGuideLink = State(AccountRequests, "WelcomeSteps"),
-        InviteLink = State(Wizarr, "ShowGuideLink")
+        InviteSteps = State(Wizarr, "GuideMode")
     };
 
     /// <summary>Adds the links that are switched on, and removes those that were switched off since <paramref name="before"/>.</summary>
@@ -55,7 +55,6 @@ internal static class OtherPlugins
             Change(MenuLinks, now.SidebarLink, before?.SidebarLink, (c, on) => SetMenuLink(c, menuUrl, on), logger);
             Change(AccountRequests, now.ApprovalEmailLink, before?.ApprovalEmailLink, SetEmail, logger);
             Change(AccountRequests, now.WelcomeGuideLink, before?.WelcomeGuideLink, SetWelcomeStep, logger);
-            Change(Wizarr, now.InviteLink, before?.InviteLink, SetInviteLink, logger);
         }
     }
 
@@ -179,17 +178,6 @@ internal static class OtherPlugins
         end += marker.Length;
         end += body.AsSpan(end).StartsWith("\r\n") ? 2 : body.AsSpan(end).StartsWith("\n") ? 1 : 0;
         return body.Remove(start, end - start);
-    }
-
-    private static bool SetInviteLink(object config, bool on)
-    {
-        if (config.GetType().GetProperty("ShowGuideLink") is not { } setting || (bool)setting.GetValue(config)! == on)
-        {
-            return false;
-        }
-
-        setting.SetValue(config, on);
-        return true;
     }
 }
 
