@@ -65,23 +65,26 @@ internal static class GuidePage
         sb.Append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">")
           .Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
           .Append("<meta name=\"color-scheme\" content=\"dark light\"><title>").Append(E(title)).Append("</title><style>")
-          .Append(":root{--bg:#101214;--card:#1a1d21;--fg:#f1f3f4;--dim:#a7adb3;--line:#2b3036;--acc:#096b48;--acc2:#0e9a68}")
-          .Append("@media(prefers-color-scheme:light){:root{--bg:#f3f5f6;--card:#fff;--fg:#14181b;--dim:#5b646c;--line:#dde2e6}}")
-          .Append("*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}")
-          .Append("main{max-width:46rem;margin:0 auto;padding:2rem 1rem 4rem}h1{font-size:2rem;margin:.2em 0}h2{font-size:1.3rem;margin:0 0 .6em}")
-          .Append(".lead{color:var(--dim);margin:0 0 1.6rem}section{background:var(--card);border:1px solid var(--line);border-radius:2rem;padding:1.5rem 1.6rem;margin:0 0 1.2rem}")
-          .Append(".app{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:.8rem 0;border-top:1px solid var(--line)}.app:first-of-type{border-top:0}")
+          .Append(":root{--acc:#096b48;--acc2:#0e8a5d;--fg:#fff;--dim:#b4b9bd;--field:#333}")
+          .Append("*{box-sizing:border-box}html{background:#000 url('/Branding/Splashscreen?format=jpg&foregroundLayer=20.0') top left/200% fixed;animation:drift 150s infinite alternate}")
+          .Append("@keyframes drift{0%{background-position:top left}25%{background-position:bottom right}50%{background-position:bottom left}100%{background-position:top left}}")
+          .Append("@media(prefers-reduced-motion:reduce){html{animation:none}}")
+          .Append("body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:21px}")
+          .Append("main{width:100%;max-width:44rem;background:#000000bf;border-radius:10px;padding:3em}@media(max-width:600px){body{padding:12px}main{padding:1.5em}}")
+          .Append("h1{font-size:32px;font-weight:700;margin:0 0 .3em}h2{font-size:1.25rem;margin:2rem 0 .6em}h3{margin:1.1rem 0 .2rem;font-size:1.05rem}p{margin:.4rem 0}")
+          .Append(".lead{color:var(--dim);margin:0 0 1rem}")
+          .Append(".app{display:flex;gap:1rem;align-items:center;justify-content:space-between;background:var(--field);border-radius:8px;padding:.8rem 1rem;margin:.6rem 0}")
           .Append(".app b{display:block}.app span{color:var(--dim);font-size:.92rem;display:block}")
-          .Append("a.btn{flex:none;background:var(--acc);color:#fff;text-decoration:none;padding:.5rem 1.1rem;border-radius:2rem;font-weight:600}a.btn:hover,a.btn:focus-visible{background:var(--acc2)}")
-          .Append("ol{margin:.3rem 0 0;padding-left:1.3rem}li{margin:.35rem 0}.addr{display:block;margin:.6rem 0;padding:.6rem .9rem;border-radius:1rem;border:1px solid var(--line);word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:.95rem}")
-          .Append("h3{margin:1.1rem 0 .2rem;font-size:1.05rem}p{margin:.4rem 0}")
+          .Append("a.btn{flex:none;background:var(--acc);color:#fff;text-decoration:none;padding:.55rem 1.4rem;border-radius:999px;font-weight:600}a.btn:hover,a.btn:focus-visible{background:var(--acc2)}")
+          .Append("ol{margin:.3rem 0 0;padding-left:1.3rem}li{margin:.35rem 0}")
+          .Append(".addr{display:block;margin:.6rem 0;padding:.8rem 1rem;border-radius:8px;background:var(--field);color:#fff;word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;text-decoration:none}a.addr{color:#fff;text-decoration:underline}")
           .Append("</style></head><body><main>");
         sb.Append("<h1>").Append(E(title)).Append("</h1><p class=\"lead\">").Append(E(intro)).Append("</p>");
 
         var apps = ParseApps(cfg.Apps);
         if (apps.Count > 0)
         {
-            sb.Append("<section><h2>Recommended apps</h2>");
+            sb.Append("<section><h2 style=\"margin-top:1.4rem\">Recommended apps</h2>");
             foreach (var a in apps)
             {
                 sb.Append("<div class=\"app\"><div><b>").Append(E(a.Name)).Append("</b>");

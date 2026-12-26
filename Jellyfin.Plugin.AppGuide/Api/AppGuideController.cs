@@ -24,7 +24,7 @@ public class AppGuideController : ControllerBase
         Response.Headers.CacheControl = "no-cache";
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers["Referrer-Policy"] = "no-referrer";
-        Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
         return Content(GuidePage.Render(cfg, site), "text/html; charset=utf-8", Encoding.UTF8);
     }
 }
