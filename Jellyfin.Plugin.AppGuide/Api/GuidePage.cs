@@ -46,10 +46,19 @@ internal static class GuidePage
         .addr .btn{margin:0;flex:none;padding:.45rem 1.1rem;background:var(--acc)}
         .tip{margin-top:.9rem;padding-left:.9rem;border-left:2px solid var(--acc)}
         .tip a{color:var(--fg)}
-        .extra{margin-top:2rem;padding-top:1.8rem;border-top:1px solid var(--line)}
-        .extra h2{font-size:1.2rem;margin-bottom:.35rem}.extra>p{margin-bottom:1.4rem}
-        .app{display:flex;align-items:center;justify-content:space-between;gap:1rem}.app+.app{margin-top:1.1rem}
-        .app .btn{margin:0;flex:none}
+        .choose{margin:-1rem 0 1.2rem}
+        .option{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.option+.option{margin-top:.7rem}
+        .option[open]{border-color:var(--acc)}
+        summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;background:var(--field);cursor:pointer;list-style:none}
+        summary::-webkit-details-marker{display:none}
+        summary:hover .title{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+        summary:focus-visible{outline:2px solid var(--fg);outline-offset:-3px;border-radius:var(--radius)}
+        .what,.sum{display:block}.title{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem;font-size:1.08rem;font-weight:600;line-height:1.4}
+        .sum{color:var(--dim);font-size:.95rem;line-height:1.45;margin-top:.15rem}
+        .badge{padding:.12rem .65rem;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.78rem;font-weight:600;text-decoration:none;display:inline-block}
+        .chev{flex:none;width:1.4rem;height:1.4rem;color:var(--dim);transition:transform .2s}.option[open] .chev{transform:rotate(180deg)}
+        .body{padding:1.5rem 1.2rem 1.4rem}
+        @media(prefers-reduced-motion:reduce){.chev{transition:none}}
         .ico{width:1.25em;height:1.25em;vertical-align:-.25em;color:var(--fg)}
         .foot{margin-top:1.6rem;text-align:center;font-size:.95rem}
         [hidden]{display:none!important}
@@ -136,92 +145,100 @@ internal static class GuidePage
         return sb.ToString();
     }
 
+    /// <summary>One way to watch on a device: a row people click to see its steps.</summary>
+    private sealed record Option(string Title, string Summary, string Steps);
+
     private static void Guide(StringBuilder sb, Device d, IReadOnlyList<GuideApp> apps, bool webApp, string site, bool quickConnect)
     {
-        var web = site + "/web/";
+        // Best first. The website leads where it works well: no store, and no address to type.
+        var options = new List<Option>();
         if (d.Kind == DeviceKind.Computer)
         {
-            sb.Append("<h2>Watch on your computer</h2><ol class=\"steps\">");
-            Step(sb, "Open Jellyfin in your browser", "There is nothing to install. Bookmark the page so it's easy to find again.", Button(web, "Open Jellyfin"));
-            Step(sb, "Sign in", "Use the username and password you were given for this server.");
-            sb.Append("</ol>");
-            Others(sb, apps, "Prefer an app?", "When it asks for a server, enter <b>" + E(site) + "</b>.");
+            options.Add(new Option("Your web browser", "Nothing to install.", BrowserSteps(site)));
+        }
+        else if (d.Kind == DeviceKind.Phone && webApp)
+        {
+            options.Add(new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site)));
+        }
+
+        var several = options.Count + apps.Count > 1;
+        options.AddRange(apps.Select(a => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several))));
+
+        sb.Append("<h2>Watch on your ").Append(E(d.Noun)).Append("</h2>");
+        if (!several)
+        {
+            sb.Append(options[0].Steps);
             return;
         }
 
-        // On a phone the website comes first: it needs no app store and no address to type.
-        if (d.Kind == DeviceKind.Phone && webApp)
+        sb.Append("<p class=\"choose\">Choose how you'd like to watch.</p>");
+        for (var i = 0; i < options.Count; i++)
         {
-            sb.Append("<h2 style=\"margin-bottom:.35rem\">Add Jellyfin to your home screen</h2>")
-              .Append("<p>The quickest way to start, with nothing to install. You get a Jellyfin icon that opens full screen, just like an app.</p><ol class=\"steps\" style=\"margin-top:1.4rem\">");
-            if (d.Key == "iphone")
+            // The shared name makes the browser close one option when another opens.
+            sb.Append("<details class=\"option\" name=\"o-").Append(d.Key).Append('"').Append(i == 0 ? " open" : string.Empty)
+              .Append("><summary><span class=\"what\"><span class=\"title\">").Append(options[i].Title)
+              .Append(i == 0 ? "<span class=\"badge\">Recommended</span>" : string.Empty).Append("</span>");
+            if (options[i].Summary.Length > 0)
             {
-                Step(sb, "Open Jellyfin in Safari", "Use Safari for this, even if you normally use another browser.", Button(web, "Open Jellyfin"));
-                Step(sb, "Tap Share " + ShareIcon, "If you don't see it, tap the <b>•••</b> button next to the address first.");
-                Step(sb, "Tap Add to Home Screen", "You may need to scroll down. If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>.");
-            }
-            else
-            {
-                Step(sb, "Open Jellyfin in Chrome", "Other browsers work too, but their menus look a little different.", Button(web, "Open Jellyfin"));
-                Step(sb, "Tap the ⋮ menu", "It's in the top corner of the screen.");
-                Step(sb, "Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm.");
+                sb.Append("<span class=\"sum\">").Append(options[i].Summary).Append("</span>");
             }
 
-            Step(sb, "Sign in and start watching", "Open Jellyfin from your home screen and use the username and password you were given for this server.");
-            sb.Append("</ol>");
+            sb.Append("</span><svg class=\"chev\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d='M6 9l6 6 6-6'/></svg></summary><div class=\"body\">")
+              .Append(options[i].Steps).Append("</div></details>");
         }
-
-        if (apps.Count > 0)
-        {
-            var app = apps[0];
-            var name = "<b>" + E(app.Name) + "</b>";
-            var second = d.Kind == DeviceKind.Phone && webApp;
-            sb.Append(second ? "<div class=\"extra\"><h2 style=\"margin-bottom:1.4rem\">Or use an app</h2>" : "<h2>Watch on your " + E(d.Noun) + "</h2>").Append("<ol class=\"steps\">");
-            var note = string.IsNullOrWhiteSpace(app.Note) ? string.Empty : " " + E(app.Note);
-            if (d.Kind == DeviceKind.Phone)
-            {
-                Step(sb, "Install " + E(app.Name), "Get " + name + " from the " + E(d.Store) + "." + note, IsWebLink(app.Url) ? Button(app.Url, "Get " + app.Name, second) : string.Empty);
-            }
-            else
-            {
-                Step(sb, "Install " + E(app.Name), "On your " + E(d.Noun) + ", open the " + E(d.Store) + ", search for " + name + " and install it." + note, IsWebLink(app.Url) ? Button(app.Url, "See it in the store", true) : string.Empty);
-            }
-
-            Step(sb, "Enter the server address", "Open the app. When it asks for a server, enter this address exactly:", Address(site));
-            var tip = d.Kind == DeviceKind.Tv && quickConnect
-                ? "<p class=\"tip\"><b>Skip typing with the remote.</b> If the app offers Quick Connect, choose it and your TV shows a code. Then open <a href=\"" + E(web) + "#/quickconnect\">Quick Connect</a> on your phone, sign in, and enter the code.</p>"
-                : string.Empty;
-            Step(sb, "Sign in and start watching", "Use the username and password you were given for this server.", tip);
-            sb.Append(second ? "</ol></div>" : "</ol>");
-        }
-
-        Others(sb, apps.Skip(1).ToList(), "Another good option", "It connects to the same address with the same username and password.");
     }
 
+    private static string BrowserSteps(string site) => Steps(
+        Step("Open Jellyfin in your browser", "Bookmark the page so it's easy to find again.", Button(site + "/web/", "Open Jellyfin")),
+        Step("Sign in and start watching", "Use the username and password you were given for this server."));
+
+    private static string WebAppSteps(Device d, string site)
+    {
+        var open = Button(site + "/web/", "Open Jellyfin");
+        var signIn = Step("Sign in and start watching", "Open Jellyfin from your home screen and use the username and password you were given for this server.");
+        return d.Key == "iphone"
+            ? Steps(
+                Step("Open Jellyfin in Safari", "Use Safari for this, even if you normally use another browser.", open),
+                Step("Tap Share " + ShareIcon, "If you don't see it, tap the <b>•••</b> button next to the address first."),
+                Step("Tap Add to Home Screen", "You may need to scroll down. If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>."),
+                signIn)
+            : Steps(
+                Step("Open Jellyfin in Chrome", "Other browsers work too, but their menus look a little different.", open),
+                Step("Tap the ⋮ menu", "It's in the top corner of the screen."),
+                Step("Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm."),
+                signIn);
+    }
+
+    private static string AppSteps(Device d, GuideApp app, string site, bool quickConnect, bool withNote)
+    {
+        var name = "<b>" + E(app.Name) + "</b>";
+        var note = withNote && !string.IsNullOrWhiteSpace(app.Note) ? " " + E(app.Note) : string.Empty;
+        var tv = d.Kind == DeviceKind.Tv;
+        var install = d.Kind switch
+        {
+            DeviceKind.Tv => "On your " + E(d.Noun) + ", open the " + E(d.Store) + ", search for " + name + " and install it.",
+            DeviceKind.Phone => "Get " + name + " from the " + E(d.Store) + ".",
+            _ => "Download " + name + " and install it."
+        };
+        var button = IsWebLink(app.Url) ? Button(app.Url, tv ? "See it in the store" : "Get " + app.Name, tv) : string.Empty;
+        var tip = tv && quickConnect
+            ? "<p class=\"tip\"><b>Skip typing with the remote.</b> If the app offers Quick Connect, choose it and your TV shows a code. Then open <a href=\"" + E(site) + "/web/#/quickconnect\">Quick Connect</a> on your phone, sign in, and enter the code.</p>"
+            : string.Empty;
+        return Steps(
+            Step("Install " + E(app.Name), install + note, button),
+            Step("Enter the server address", "Open the app. When it asks for a server, enter this address exactly:", Address(site)),
+            Step("Sign in and start watching", "Use the username and password you were given for this server.", tip));
+    }
+
+    private static string Steps(params string[] steps) => "<ol class=\"steps\">" + string.Concat(steps) + "</ol>";
+
     // Title and text are HTML: callers encode anything that came from the settings.
-    private static void Step(StringBuilder sb, string title, string text, string after = "") =>
-        sb.Append("<li><h3>").Append(title).Append("</h3><p>").Append(text).Append("</p>").Append(after).Append("</li>");
+    private static string Step(string title, string text, string after = "") =>
+        "<li><h3>" + title + "</h3><p>" + text + "</p>" + after + "</li>";
 
     private static string Button(string url, string text, bool quiet = false) =>
         "<a class=\"btn" + (quiet ? " quiet" : string.Empty) + "\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"" + E(url) + "\">" + E(text) + "</a>";
 
     private static string Address(string site) =>
         "<div class=\"addr\"><code>" + E(site) + "</code><button type=\"button\" class=\"btn\" data-copy=\"" + E(site) + "\" hidden>Copy</button></div>";
-
-    private static void Others(StringBuilder sb, IReadOnlyList<GuideApp> apps, string title, string text)
-    {
-        if (apps.Count == 0)
-        {
-            return;
-        }
-
-        sb.Append("<div class=\"extra\"><h2>").Append(title).Append("</h2><p>").Append(text).Append("</p>");
-        foreach (var a in apps)
-        {
-            sb.Append("<div class=\"app\"><div><h3>").Append(E(a.Name)).Append("</h3><p>").Append(E(a.Note)).Append("</p></div>")
-              .Append(IsWebLink(a.Url) ? Button(a.Url, "Get", true) : string.Empty).Append("</div>");
-        }
-
-        sb.Append("</div>");
-    }
 }
