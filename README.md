@@ -50,8 +50,6 @@ The settings page, and the links it can add to the sign-in page and the sidebar 
    - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest.json`
 2. Open the plugin **Catalog**, install **Jellyfin App Guide** (under *General*) and restart Jellyfin.
 
-If it isn't in the catalog yet, add the beta repository too: name `KyleRobi Beta`, URL `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest-beta.json`.
-
 Requires Jellyfin 12 or newer.
 
 ## Set it up
