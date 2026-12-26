@@ -35,6 +35,17 @@ public class AppGuideController : ControllerBase
         return Content(GuidePage.Render(cfg, site, cssHref), "text/html; charset=utf-8", Encoding.UTF8);
     }
 
+    /// <summary>The built-in texts and app list, so the settings page can start filled in. Holds no settings.</summary>
+    [HttpGet("defaults")]
+    [Produces("application/json")]
+    public IActionResult Defaults() => Ok(new
+    {
+        Title = GuidePage.DefaultTitle,
+        Intro = GuidePage.DefaultIntro,
+        LoginLinkText = GuidePage.DefaultLinkText,
+        Apps = GuidePage.DefaultApps
+    });
+
     [HttpGet("custom.css")]
     [HttpHead("custom.css")]
     public IActionResult CustomCss()

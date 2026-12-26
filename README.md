@@ -2,7 +2,7 @@
 
 A public page at `https://your-jellyfin/guide` that tells your users which Jellyfin apps you recommend and how to add your website to a phone or tablet's home screen. No sign-in is needed to read it.
 
-- **Recommended apps:** you choose them from **Dashboard → Jellyfin App Guide**, one per line as `Name | Devices | Link | Note` (Link and Note are optional). Left empty, a built-in list is shown (Jellyfin for Android, Swiftfin, Infuse, Jellyfin for Android TV, Jellyfin Desktop). Only `http` and `https` links become buttons.
+- **Recommended apps:** starts with a built-in list (Jellyfin for Android, Swiftfin, Infuse, Jellyfin for Android TV, Jellyfin Desktop). Edit, reorder, remove or add apps from **Dashboard → Jellyfin App Guide**; each has a name, the devices it works on, a download link and a note.
 - **Add to home screen:** step-by-step instructions for iPhone and iPad (Safari) and Android (Chrome), with your server address.
 - **Sign-in link (optional):** adds a "Which app should I use?" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
 

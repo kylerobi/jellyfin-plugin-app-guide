@@ -5,7 +5,7 @@ using Jellyfin.Plugin.AppGuide.Configuration;
 namespace Jellyfin.Plugin.AppGuide.Api;
 
 /// <summary>
-/// The public app guide page:
+/// The public app guide page: recommended apps and how to add the website to a phone or tablet's home screen.
 /// It needs no sign-in, and only shows what the administrator entered.
 /// </summary>
 internal static class GuidePage
@@ -14,41 +14,19 @@ internal static class GuidePage
     internal const string DefaultIntro = "You can watch in any web browser, but an app is usually smoother. Here are the ones we suggest.";
     internal const string DefaultLinkText = "Which app should I use?";
 
-    internal const string DefaultApps =
-        "Jellyfin | Android phones and tablets | https://play.google.com/store/apps/details?id=org.jellyfin.mobile | The official app\n"
-        + "Swiftfin | iPhone and iPad | https://apps.apple.com/app/swiftfin/id1604098728 | The official app for Apple devices\n"
-        + "Infuse | iPhone, iPad and Apple TV | https://apps.apple.com/app/infuse-video-player/id1136220934 | Plays almost any file format\n"
-        + "Jellyfin for Android TV | Android TV, Google TV and Fire TV | https://play.google.com/store/apps/details?id=org.jellyfin.androidtv | The official TV app\n"
-        + "Jellyfin Desktop | Windows, Mac and Linux | https://jellyfin.org/downloads/desktop | Or just use your browser";
-
-    internal sealed record App(string Name, string Devices, string? Url, string Note);
-
-    internal static List<App> ParseApps(string? text)
+    internal static readonly IReadOnlyList<GuideApp> DefaultApps = new List<GuideApp>
     {
-        var apps = new List<App>();
-        var source = string.IsNullOrWhiteSpace(text) ? DefaultApps : text;
-        foreach (var raw in source.Split('\n'))
-        {
-            var line = raw.Trim();
-            if (line.Length == 0)
-            {
-                continue;
-            }
+        new() { Name = "Jellyfin", Devices = "Android phones and tablets", Url = "https://play.google.com/store/apps/details?id=org.jellyfin.mobile", Note = "The official app" },
+        new() { Name = "Swiftfin", Devices = "iPhone and iPad", Url = "https://apps.apple.com/app/swiftfin/id1604098728", Note = "The official app for Apple devices" },
+        new() { Name = "Infuse", Devices = "iPhone, iPad and Apple TV", Url = "https://apps.apple.com/app/infuse-video-player/id1136220934", Note = "Plays almost any file format" },
+        new() { Name = "Jellyfin for Android TV", Devices = "Android TV and Google TV", Url = "https://play.google.com/store/apps/details?id=org.jellyfin.androidtv", Note = "The official TV app" },
+        new() { Name = "Jellyfin Desktop", Devices = "Windows, Mac and Linux", Url = "https://jellyfin.org/downloads", Note = "Or just use your browser" },
+    };
 
-            var parts = line.Split('|').Select(p => p.Trim()).ToArray();
-            if (parts[0].Length == 0)
-            {
-                continue;
-            }
+    /// <summary>The apps the page shows: the administrator's list once changed, otherwise the built-in one.</summary>
+    internal static IReadOnlyList<GuideApp> AppsFor(PluginConfiguration cfg) => cfg.CustomApps ? cfg.AppList : DefaultApps;
 
-            string? url = parts.Length > 2 && IsWebLink(parts[2]) ? parts[2] : null;
-            apps.Add(new App(parts[0], parts.Length > 1 ? parts[1] : string.Empty, url, parts.Length > 3 ? parts[3] : string.Empty));
-        }
-
-        return apps;
-    }
-
-    internal static bool IsWebLink(string value) =>
+    internal static bool IsWebLink(string? value) =>
         Uri.TryCreate(value, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttp || u.Scheme == Uri.UriSchemeHttps);
 
     private static string E(string s) => WebUtility.HtmlEncode(s);
@@ -64,7 +42,7 @@ internal static class GuidePage
         var sb = new StringBuilder();
         sb.Append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">")
           .Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
-          .Append("<meta name=\"color-scheme\" content=\"dark light\"><title>").Append(E(title)).Append("</title><style>")
+          .Append("<meta name=\"color-scheme\" content=\"dark\"><title>").Append(E(title)).Append("</title><style>")
           .Append(":root{--bg:#101010;--card:#202020;--field:#2b2b2b;--fg:#fff;--dim:#b4b4b4;--acc:#00a4dc;--acc2:#2bb8ea;--on-acc:#fff;--radius:8px}")
           .Append("*{box-sizing:border-box}html{background:var(--bg)}")
           .Append("body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:21px}")
@@ -85,25 +63,25 @@ internal static class GuidePage
         sb.Append("</head><body><main>");
         sb.Append("<h1>").Append(E(title)).Append("</h1><p class=\"lead\">").Append(E(intro)).Append("</p>");
 
-        var apps = ParseApps(cfg.Apps);
+        var apps = AppsFor(cfg).Where(a => !string.IsNullOrWhiteSpace(a.Name)).ToList();
         if (apps.Count > 0)
         {
             sb.Append("<section><h2 style=\"margin-top:1.4rem\">Recommended apps</h2>");
             foreach (var a in apps)
             {
                 sb.Append("<div class=\"app\"><div><b>").Append(E(a.Name)).Append("</b>");
-                if (a.Devices.Length > 0)
+                if (!string.IsNullOrWhiteSpace(a.Devices))
                 {
                     sb.Append("<span>").Append(E(a.Devices)).Append("</span>");
                 }
 
-                if (a.Note.Length > 0)
+                if (!string.IsNullOrWhiteSpace(a.Note))
                 {
                     sb.Append("<span>").Append(E(a.Note)).Append("</span>");
                 }
 
                 sb.Append("</div>");
-                if (a.Url is not null)
+                if (IsWebLink(a.Url))
                 {
                     sb.Append("<a class=\"btn\" rel=\"noopener noreferrer\" href=\"").Append(E(a.Url)).Append("\">Get</a>");
                 }

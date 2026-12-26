@@ -14,6 +14,8 @@ Test builds are numbered `<latest release>.<100 + commit count>` (`0.1.0.<n>` be
 ## Notes
 
 - `GuidePage.Render` builds the whole page; every admin-supplied value must be HTML-encoded, and links only if http/https.
+- The settings page must work in a real Jellyfin before any beta: load it, save, reload, and press **Save and open guide** (Docker `jellyfin/jellyfin:latest`, Playwright). Compiling does not catch script errors in `Web/configPage.html`.
+- Settings left at their defaults are saved empty (`CustomApps` off for the app list), so they follow the built-in values in `GuidePage`.
 - `LoginLink` only touches the text between its own markers in the login disclaimer.
 - The page is served by `AppGuideController` (`[AllowAnonymous]`, route `guide`).
 
