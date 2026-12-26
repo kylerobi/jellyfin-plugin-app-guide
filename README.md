@@ -1,8 +1,8 @@
 # Jellyfin App Guide
 
-A public page at `https://your-jellyfin/guide` that shows your users how to watch on their own devices: pick a device, follow three short steps. No sign-in is needed to read it.
+A public page at `https://your-jellyfin/guide` that shows your users how to watch on their own devices: pick a device, then follow a few short steps. No sign-in is needed to read it.
 
-- **A guide for every device:** iPhone and iPad, Android, Apple TV, Android TV and Google TV, Fire TV, Roku, Samsung, LG, Xbox, and Windows, Mac and Linux. The page opens on the visitor's own device. Link straight to one with `/guide?device=roku` (`iphone`, `android`, `appletv`, `androidtv`, `firetv`, `roku`, `samsung`, `lg`, `computer`, `xbox`).
+- **A guide for every device:** iPhone and iPad, Android, Apple TV, Android TV and Google TV, Fire TV, Roku, Samsung, LG, Xbox, and Windows, Mac and Linux. The page opens on the visitor's own device. Link straight to one with `/guide?device=roku` (all the links are [below](#link-to-one-device)).
 - **Your recommended apps:** each way to watch is an option people click to see its steps, with the first marked as recommended. Every device starts with an app. Change it, add alternatives or hide a device from **Dashboard → Jellyfin App Guide**; the steps are written around whatever you pick.
 - **Your server's name:** the steps use the name from **Dashboard → General**, or "Jellyfin" if none is set.
 - **Website as an app:** on iPhone, iPad and Android, adding your Jellyfin website to the home screen is the recommended option, with an **Add to home screen** button. On Android it installs the web app when the browser allows it; on iPhone and iPad, which don't let websites do that, it shows the taps to finish. You can turn it off.
@@ -12,10 +12,36 @@ A public page at `https://your-jellyfin/guide` that shows your users how to watc
   - Sidebar menu, through [Custom Menu Links](https://github.com/kylerobi/jellyfin-plugin-custom-menu-links)
   - Approval email and welcome guide, through [Account Requests](https://github.com/kylerobi/jellyfin-plugin-account-requests)
 - **After an invite (optional):** [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr) can open the guide from Wizarr's setup steps or instead of them. Choose which in that plugin's settings, on the Sign-in and setup tab.
-
 - **Custom CSS:** the page uses Jellyfin's default dark look. Custom CSS is added after it; the quickest way is to change the variables on `html:root` (`--bg --box --card --field --line --fg --dim --acc --acc2 --on-acc --radius --btn-radius`). [examples/sign-in-screen.css](examples/sign-in-screen.css) puts the server's splash image behind a dark box with green buttons. Anyone who opens the guide can read the CSS.
 
 The page works without scripts; one small script adds the Copy button and scrolls to the steps on a phone. Everything you type in the settings is HTML-escaped.
+
+## Screenshots
+
+Screenshots are from a stock Jellyfin 12.4 server called "My Media Server", with no custom CSS.
+
+<p align="center">
+  <img src="docs/screenshots/guide-computer.png" width="560" alt="The guide on a computer: a grid of ten devices with Roku chosen, and three steps for the recommended app">
+  <img src="docs/screenshots/guide-phone.png" width="260" alt="The guide on a phone, opened on iPhone and iPad">
+</p>
+
+Adding the website to a phone's home screen, with **Show me where** opened (iPhone, then Android):
+
+<p align="center">
+  <img src="docs/screenshots/iphone-steps.png" width="260" alt="iPhone steps: open the server in Safari, then tap the menu button, with a drawn phone screen showing where it is">
+  <img src="docs/screenshots/android-steps.png" width="260" alt="Android steps: open the server in Chrome, then tap the menu, with a drawn phone screen showing where it is">
+</p>
+
+The settings page, and the links it can add to the sign-in page and the sidebar menu:
+
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="640" alt="Dashboard → Jellyfin App Guide: heading, the recommended apps for each device, and the places to add a link to the guide">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/sign-in-link.png" width="420" alt="The Jellyfin sign-in page with a How to watch on your devices link">
+  <img src="docs/screenshots/sidebar-link.png" width="400" alt="The Jellyfin sidebar menu with a Get the apps link">
+</p>
 
 ## Install
 
@@ -24,7 +50,62 @@ The page works without scripts; one small script adds the Copy button and scroll
    - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest.json`
 2. Open the plugin **Catalog**, install **Jellyfin App Guide** (under *General*) and restart Jellyfin.
 
-Requires Jellyfin 12 or newer. If you added links to the guide, untick them and save before uninstalling, so they're removed.
+If it isn't in the catalog yet, add the beta repository too: name `KyleRobi Beta`, URL `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest-beta.json`.
+
+Requires Jellyfin 12 or newer.
+
+## Set it up
+
+Every device has an app and steps already, so the guide works as soon as it's installed.
+
+1. Open **Dashboard → Jellyfin App Guide** and press **Save and open guide** to see it.
+2. If people reach your server at a different address from the one you use, enter it under **Custom CSS and server address**. It's the address the guide tells people to type into their apps.
+3. Click a device to change its apps. The first app is the recommended one.
+4. Under **Where people find the guide**, tick the places that should link to it, then save.
+
+## Link to one device
+
+Send someone straight to their steps, for example `https://your-jellyfin/guide?device=roku`:
+
+| Device | Link |
+| --- | --- |
+| iPhone and iPad | `/guide?device=iphone` |
+| Android phone and tablet | `/guide?device=android` |
+| Apple TV | `/guide?device=appletv` |
+| Android TV and Google TV | `/guide?device=androidtv` |
+| Fire TV | `/guide?device=firetv` |
+| Roku | `/guide?device=roku` |
+| Samsung TV | `/guide?device=samsung` |
+| LG TV | `/guide?device=lg` |
+| Windows, Mac and Linux | `/guide?device=computer` |
+| Xbox | `/guide?device=xbox` |
+
+`/guide?joined=1` adds a line at the top saying the person's account is ready, which suits a sign-up page that sends people to the guide:
+
+<p align="center">
+  <img src="docs/screenshots/after-joining.png" width="260" alt="The guide with a line at the top: Your My Media Server account is ready. Set up your devices below.">
+</p>
+
+## Good to know
+
+- **It's public.** Anyone who can open your Jellyfin address can read the guide, including your server's name and address, your app choices and your custom CSS. It shows no users, libraries or media.
+- **HTTPS matters on phones.** Android browsers only install a web app from an `https://` address. Over plain `http://`, people get a normal shortcut.
+- **Base URL:** if your Jellyfin uses one, such as `/jellyfin`, the guide is at `/jellyfin/guide`.
+- **App stores change.** The built-in links and steps are updated with the plugin. A device you've edited keeps your version until you press **Restore default apps**.
+
+## Troubleshooting
+
+- **The guide shows the wrong address:** enter your public address under **Custom CSS and server address**. Left blank, the guide uses the address it was opened on.
+- **The steps say "Jellyfin" instead of your server's name:** set the name in **Dashboard → General**.
+- **A place under "Where people find the guide" can't be ticked:** the plugin it needs isn't installed, or needs an update. The note under it says which.
+- **There's no Add to home screen button:** it only appears on a phone or tablet, at your server's public address. The steps under it work without the button.
+- **Quick Connect isn't mentioned:** turn it on in **Dashboard → General**.
+
+## Updating and uninstalling
+
+- Updates show up in the plugin catalog, and Jellyfin's **Update Plugins** scheduled task can install them for you. Restart Jellyfin after an update.
+- To try new versions early, also add `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest-beta.json` as a second repository named `KyleRobi Beta`. Beta versions can have bugs; the next full release replaces them.
+- **Before uninstalling**, untick the places under **Where people find the guide** and save, so those links are taken out. If Wizarr Invites uses the guide, set its **After someone joins** choice back too.
 
 ## Build
 
