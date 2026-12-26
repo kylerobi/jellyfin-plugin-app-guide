@@ -20,6 +20,11 @@
                 <div class="inputContainer"><input is="emby-input" type="url" id="PublicUrl" data-key="PublicUrl" label="Public Jellyfin address" placeholder="https://jellyfin.example.com" /><div class="fieldDescription">Shown as the server address and used for the home-screen link. Blank: the address the page is opened on.</div></div>
                 <div class="checkboxContainer checkboxContainer-withDescription"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowLoginLink" data-key="ShowLoginLink" /><span>Show a link to the guide on the sign-in page</span></label><div class="fieldDescription checkboxFieldDescription">Added to the login disclaimer (Dashboard → General → Branding); anything else you have there is kept. Untick and save before uninstalling the plugin.</div></div>
                 <div class="inputContainer" id="LoginLinkBox"><input is="emby-input" type="text" id="LoginLinkText" data-key="LoginLinkText" maxlength="200" label="Sign-in link text" placeholder="Which app should I use?" /></div>
+                <div class="inputContainer">
+                    <label for="CustomCss">Custom CSS</label>
+                    <textarea id="CustomCss" data-key="CustomCss" rows="12" spellcheck="false" style="width:100%;font-family:monospace;box-sizing:border-box" placeholder="html:root {&#10;  --acc: #096b48;&#10;}"></textarea>
+                    <div class="fieldDescription">Added after the guide's own styles. Easiest is to change the variables on <code>html:root</code>: <code>--bg --card --field --fg --dim --acc --acc2 --on-acc --radius --btn-radius</code>. Other hooks: <code>main</code>, <code>h1</code>, <code>h2</code>, <code>.app</code>, <code>a.btn</code>, <code>.addr</code>. Anyone who opens the guide can read this CSS, so keep nothing private in it. Examples: <a href="https://github.com/kylerobi/jellyfin-plugin-app-guide/tree/main/examples" target="_blank" rel="noopener">examples folder</a>.</div>
+                </div>
                 <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
             </form>
         </div>
@@ -53,7 +58,7 @@
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(pluginId).then(function (c) {
                     all('[data-key]').forEach(function (el) {
-                        c[el.getAttribute('data-key')] = el.type === 'checkbox' ? el.checked : el.id === 'Apps' ? el.value : el.value.trim();
+                        c[el.getAttribute('data-key')] = el.type === 'checkbox' ? el.checked : (el.id === 'Apps' || el.id === 'CustomCss') ? el.value : el.value.trim();
                     });
                     return ApiClient.updatePluginConfiguration(pluginId, c);
                 }).then(Dashboard.processPluginConfigurationUpdateResult, function () {

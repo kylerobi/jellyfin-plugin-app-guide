@@ -1,0 +1,22 @@
+/* Matches a Jellyfin sign-in screen: the server's splash image drifting behind a dark, translucent box,
+   dark grey 8px rows, green pill buttons. Change the green (#096b48) to your theme colour. */
+html:root {
+  --card: transparent;
+  --field: #333;
+  --acc: #096b48;
+  --acc2: #0e8a5d;
+  --radius: 8px;
+}
+html {
+  background: #000 url('/Branding/Splashscreen?format=jpg&foregroundLayer=20.0') top left / 200% fixed;
+  animation: guide-drift 150s infinite alternate;
+}
+@keyframes guide-drift {
+  0% { background-position: top left; }
+  25% { background-position: bottom right; }
+  50% { background-position: bottom left; }
+  100% { background-position: top left; }
+}
+@media (prefers-reduced-motion: reduce) { html { animation: none; } }
+main { background: #000000bf; border-radius: 10px; padding: 3em; }
+@media (max-width: 600px) { main { padding: 1.5em; } }

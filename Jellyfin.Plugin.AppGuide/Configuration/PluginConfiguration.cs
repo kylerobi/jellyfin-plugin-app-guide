@@ -30,4 +30,10 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Gets or sets the sign-in link text. Blank = "Which app should I use?".</summary>
     public string LoginLinkText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets CSS added after the guide's own styles. Anyone who opens the guide downloads it, so it must not
+    /// contain anything private.
+    /// </summary>
+    public string CustomCss { get; set; } = string.Empty;
 }

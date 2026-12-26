@@ -21,10 +21,27 @@ public class AppGuideController : ControllerBase
             ? u.GetLeftPart(UriPartial.Path).TrimEnd('/')
             : Request.Scheme + "://" + Request.Host.Value + Request.PathBase.ToUriComponent().TrimEnd('/');
 
+        string? cssHref = null;
+        if (!string.IsNullOrWhiteSpace(cfg.CustomCss))
+        {
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(cfg.CustomCss)))[..12];
+            cssHref = Request.PathBase.ToUriComponent().TrimEnd('/') + "/guide/custom.css?v=" + hash;
+        }
+
         Response.Headers.CacheControl = "no-cache";
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers["Referrer-Policy"] = "no-referrer";
-        Response.Headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
-        return Content(GuidePage.Render(cfg, site), "text/html; charset=utf-8", Encoding.UTF8);
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self' https: data:; font-src https: data:; style-src 'self' 'unsafe-inline' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+        return Content(GuidePage.Render(cfg, site, cssHref), "text/html; charset=utf-8", Encoding.UTF8);
+    }
+
+    [HttpGet("custom.css")]
+    [HttpHead("custom.css")]
+    public IActionResult CustomCss()
+    {
+        var cfg = Plugin.Instance?.Configuration ?? new PluginConfiguration();
+        Response.Headers.CacheControl = "no-cache";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return Content(cfg.CustomCss ?? string.Empty, "text/css; charset=utf-8", Encoding.UTF8);
     }
 }

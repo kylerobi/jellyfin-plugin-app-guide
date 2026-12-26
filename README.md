@@ -6,6 +6,8 @@ A public page at `https://your-jellyfin/guide` that tells your users which Jelly
 - **Add to home screen:** step-by-step instructions for iPhone and iPad (Safari) and Android (Chrome), with your server address.
 - **Sign-in link (optional):** adds a "Which app should I use?" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
 
+- **Custom CSS:** the page uses Jellyfin's default dark look. The **Custom CSS** setting is added after it; change the variables on `html:root` (`--bg --card --field --fg --dim --acc --acc2 --on-acc --radius --btn-radius`) or style `main`, `h1`, `h2`, `.app`, `a.btn`, `.addr`. [examples/sign-in-screen.css](examples/sign-in-screen.css) matches a Jellyfin sign-in screen (splash image behind a dark box, green pill buttons). Anyone who opens the guide can read the CSS.
+
 The page is plain HTML with no scripts, follows the visitor's light or dark setting, and shows only what you typed in the settings. Everything is HTML-escaped.
 
 ## Install

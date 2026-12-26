@@ -56,7 +56,7 @@ internal static class GuidePage
     /// <summary>
     /// Builds the page. <paramref name="siteUrl"/> is the Jellyfin address people should add to their home screen.
     /// </summary>
-    internal static string Render(PluginConfiguration cfg, string siteUrl)
+    internal static string Render(PluginConfiguration cfg, string siteUrl, string? cssHref = null)
     {
         var title = string.IsNullOrWhiteSpace(cfg.Title) ? DefaultTitle : cfg.Title.Trim();
         var intro = string.IsNullOrWhiteSpace(cfg.Intro) ? DefaultIntro : cfg.Intro.Trim();
@@ -65,20 +65,24 @@ internal static class GuidePage
         sb.Append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">")
           .Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
           .Append("<meta name=\"color-scheme\" content=\"dark light\"><title>").Append(E(title)).Append("</title><style>")
-          .Append(":root{--acc:#096b48;--acc2:#0e8a5d;--fg:#fff;--dim:#b4b9bd;--field:#333}")
-          .Append("*{box-sizing:border-box}html{background:#000 url('/Branding/Splashscreen?format=jpg&foregroundLayer=20.0') top left/200% fixed;animation:drift 150s infinite alternate}")
-          .Append("@keyframes drift{0%{background-position:top left}25%{background-position:bottom right}50%{background-position:bottom left}100%{background-position:top left}}")
-          .Append("@media(prefers-reduced-motion:reduce){html{animation:none}}")
+          .Append(":root{--bg:#101010;--card:#202020;--field:#2b2b2b;--fg:#fff;--dim:#b4b4b4;--acc:#00a4dc;--acc2:#2bb8ea;--on-acc:#fff;--radius:8px}")
+          .Append("*{box-sizing:border-box}html{background:var(--bg)}")
           .Append("body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:21px}")
-          .Append("main{width:100%;max-width:44rem;background:#000000bf;border-radius:10px;padding:3em}@media(max-width:600px){body{padding:12px}main{padding:1.5em}}")
+          .Append("main{width:100%;max-width:44rem;background:var(--card);border-radius:var(--radius);padding:2.4em}@media(max-width:600px){body{padding:12px}main{padding:1.4em}}")
           .Append("h1{font-size:32px;font-weight:700;margin:0 0 .3em}h2{font-size:1.25rem;margin:2rem 0 .6em}h3{margin:1.1rem 0 .2rem;font-size:1.05rem}p{margin:.4rem 0}")
           .Append(".lead{color:var(--dim);margin:0 0 1rem}")
-          .Append(".app{display:flex;gap:1rem;align-items:center;justify-content:space-between;background:var(--field);border-radius:8px;padding:.8rem 1rem;margin:.6rem 0}")
+          .Append(".app{display:flex;gap:1rem;align-items:center;justify-content:space-between;background:var(--field);border-radius:var(--radius);padding:.8rem 1rem;margin:.6rem 0}")
           .Append(".app b{display:block}.app span{color:var(--dim);font-size:.92rem;display:block}")
-          .Append("a.btn{flex:none;background:var(--acc);color:#fff;text-decoration:none;padding:.55rem 1.4rem;border-radius:999px;font-weight:600}a.btn:hover,a.btn:focus-visible{background:var(--acc2)}")
+          .Append("a.btn{flex:none;background:var(--acc);color:var(--on-acc);text-decoration:none;padding:.55rem 1.4rem;border-radius:var(--btn-radius,999px);font-weight:600}a.btn:hover,a.btn:focus-visible{background:var(--acc2)}")
           .Append("ol{margin:.3rem 0 0;padding-left:1.3rem}li{margin:.35rem 0}")
-          .Append(".addr{display:block;margin:.6rem 0;padding:.8rem 1rem;border-radius:8px;background:var(--field);color:#fff;word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;text-decoration:none}a.addr{color:#fff;text-decoration:underline}")
-          .Append("</style></head><body><main>");
+          .Append(".addr{display:block;margin:.6rem 0;padding:.8rem 1rem;border-radius:var(--radius);background:var(--field);color:var(--fg);word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;text-decoration:none}a.addr{color:var(--fg);text-decoration:underline}")
+          .Append("</style>");
+        if (!string.IsNullOrEmpty(cssHref))
+        {
+            sb.Append("<link rel=\"stylesheet\" href=\"").Append(E(cssHref)).Append("\">");
+        }
+
+        sb.Append("</head><body><main>");
         sb.Append("<h1>").Append(E(title)).Append("</h1><p class=\"lead\">").Append(E(intro)).Append("</p>");
 
         var apps = ParseApps(cfg.Apps);
