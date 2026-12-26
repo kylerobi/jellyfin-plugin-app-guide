@@ -46,8 +46,10 @@ internal static class GuidePage
         .addr{display:flex;align-items:center;gap:.6rem;margin-top:.8rem;padding:.35rem .35rem .35rem 1rem;min-height:3.1rem;background:var(--field);border-radius:min(var(--radius),12px)}
         .addr code{flex:1;min-width:0;font:600 1.02rem/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--fg);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
         .addr .btn{margin:0;flex:none;padding:.45rem 1.1rem;background:var(--acc)}
-        .tip{margin-top:.9rem;padding-left:.9rem;border-left:2px solid var(--acc)}
-        .tip a{color:var(--fg)}
+        .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem;margin-top:.9rem}
+        .way{padding:1rem 1.1rem 1.1rem;background:var(--field);border:1px solid var(--line);border-radius:min(var(--radius),12px)}
+        h4{font-size:1rem;line-height:1.4;margin:0 0 .4rem}
+        .code{margin:0;padding-left:1.25rem;color:var(--dim)}.code li+li{margin-top:.35rem}.code b{color:var(--fg);font-weight:600}.where .code{margin-top:.5rem}
         .choose{margin:-1rem 0 1.2rem}
         .option{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.option+.option{margin-top:.7rem}
         .option[open]{border-color:var(--acc)}
@@ -200,8 +202,8 @@ internal static class GuidePage
         // The first option is the recommended one: the website where it works well, otherwise the first app.
         var web = d.Kind switch
         {
-            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site, server)),
-            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site, server)),
+            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site, server, quickConnect)),
+            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site, server, quickConnect)),
             _ => null
         };
         var several = apps.Count + (web is null ? 0 : 1) > 1;
@@ -235,14 +237,14 @@ internal static class GuidePage
         }
     }
 
-    private static string BrowserSteps(string site, string server) => Steps(
+    private static string BrowserSteps(string site, string server, bool quickConnect) => Steps(
         Step("Open " + server + " in your browser", "Bookmark the page so it's easy to find again.", Button(site + "/web/", "Open " + WebUtility.HtmlDecode(server))),
-        Step("Sign in and start watching", "Use your " + server + " username and password."));
+        Step("Sign in and start watching", "Use your " + server + " username and password.", quickConnect ? CodeInstead() : string.Empty));
 
-    private static string WebAppSteps(Device d, string site, string server)
+    private static string WebAppSteps(Device d, string site, string server, bool quickConnect)
     {
         var open = Button(site + "/web/", "Open " + WebUtility.HtmlDecode(server));
-        var signIn = Step("Sign in and start watching", "Open it from your home screen and sign in with your " + server + " username and password.");
+        var signIn = Step("Sign in and start watching", "Open it from your home screen and sign in with your " + server + " username and password.", quickConnect ? CodeInstead() : string.Empty);
         return AddButton(d, site, server) + (d.Key == "iphone"
             ? Steps(
                 Step("Open " + server + " in Safari", "Use Safari for this, even if you normally use another browser.", open),
@@ -302,14 +304,25 @@ internal static class GuidePage
         var button = d.Kind == DeviceKind.Computer && app.Url == Devices.MoonfinComputer
             ? "<div class=\"btns\">" + string.Concat(Devices.MoonfinDownloads.Select(x => Button(x.Url, x.System))) + "</div>"
             : IsWebLink(app.Url) ? Button(app.Url, manual ? "Open the install guide" : tv ? "See it in the store" : "Get " + app.Name, tv) : string.Empty;
-        var tip = tv && quickConnect
-            ? "<p class=\"tip\"><b>Skip typing with the remote.</b> If the app offers Quick Connect, choose it and your TV shows a code. Then open <a href=\"" + E(site) + "/web/#/quickconnect\">Quick Connect</a> on your phone, sign in, and enter the code.</p>"
-            : string.Empty;
         return Steps(
             Step("Install " + E(app.Name), install + note, button),
             Step("Enter the server address", "Open the app. When it asks for a server, enter this address exactly:", Address(site)),
-            Step("Sign in and start watching", "Use your " + server + " username and password.", tip));
+            tv && quickConnect
+                ? Step("Sign in and start watching", "There are two ways to sign in.", TvSignIn(d, site, server))
+                : Step("Sign in and start watching", "Use your " + server + " username and password.", quickConnect ? CodeInstead() : string.Empty));
     }
+
+    // People read the guide on a phone or computer, so that's where the button for entering the TV's code belongs.
+    private static string TvSignIn(Device d, string site, string server) =>
+        "<div class=\"ways\"><div class=\"way\"><h4>With Quick Connect</h4><ol class=\"code\"><li>In the app, choose <b>Quick Connect</b>. Your " + E(d.Noun)
+        + " shows a code.</li><li>On your phone or computer, press the button below and sign in if it asks.</li><li>Type in the code. Your " + E(d.Noun) + " then signs in by itself.</li></ol>"
+        + Button(site + "/web/#/quickconnect", "Enter your code") + "</div><div class=\"way\"><h4>With your password</h4><p>Use your " + server
+        + " username and password. Choose this if the app doesn't offer Quick Connect.</p></div></div>";
+
+    // Here the device being set up shows the code, so it has to be entered somewhere the person is already signed in.
+    private static string CodeInstead() =>
+        "<details class=\"where\"><summary>Sign in with a code instead</summary><ol class=\"code\"><li>On the sign-in screen, choose <b>Quick Connect</b> to get a code.</li>"
+        + "<li>On another device where you're already signed in, open the menu under your profile picture and choose <b>Quick Connect</b>.</li><li>Type in the code. This device then signs in by itself.</li></ol></details>";
 
     private static string Steps(params string[] steps) => "<ol class=\"steps\">" + string.Concat(steps) + "</ol>";
 

@@ -6,7 +6,7 @@ A public page at `https://your-jellyfin/guide` that shows your users how to watc
 - **Your recommended apps:** each way to watch is an option people click to see its steps, with the first marked as recommended. Every device starts with an app. Change it, add alternatives or hide a device from **Dashboard → Jellyfin App Guide**; the steps are written around whatever you pick.
 - **Your server's name:** the steps use the name from **Dashboard → General**, or "Jellyfin" if none is set.
 - **Website as an app:** on iPhone, iPad and Android, adding your Jellyfin website to the home screen is the recommended option, with an **Add to home screen** button. On Android it installs the web app when the browser allows it; on iPhone and iPad, which don't let websites do that, it shows the taps to finish. You can turn it off.
-- **Quick Connect:** if it's on for your server, the TV guides explain how to sign in without typing a password on the remote.
+- **Quick Connect:** if it's on for your server, TVs and consoles get two ways to sign in, with a button to enter the code from the TV. Phones and computers get a **Sign in with a code instead** option. If it's off, the guide only mentions passwords.
 - **Sign-in link (optional):** adds a "How to watch on your devices" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
 - **Links in other plugins (optional):** tick a place in the settings and the guide adds its own link there; untick it and the link is taken out again. Nothing else in those plugins' settings changes.
   - Sidebar menu, through [Custom Menu Links](https://github.com/kylerobi/jellyfin-plugin-custom-menu-links)
@@ -99,7 +99,7 @@ Send someone straight to their steps, for example `https://your-jellyfin/guide?d
 - **The steps say "Jellyfin" instead of your server's name:** set the name in **Dashboard → General**.
 - **A place under "Where people find the guide" can't be ticked:** the plugin it needs isn't installed, or needs an update. The note under it says which.
 - **There's no Add to home screen button:** it only appears on a phone or tablet, at your server's public address. The steps under it work without the button.
-- **Quick Connect isn't mentioned:** turn it on in **Dashboard → General**.
+- **Quick Connect isn't mentioned:** turn it on in **Dashboard → General**. The guide follows that setting straight away.
 
 ## Updating and uninstalling
 
