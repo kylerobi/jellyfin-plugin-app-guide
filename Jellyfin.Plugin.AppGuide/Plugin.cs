@@ -36,7 +36,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override string Name => "Jellyfin App Guide";
 
-    public override string Description => "A public page with the Jellyfin apps you recommend and how to add your website to a phone or tablet's home screen.";
+    public override string Description => "Shows your users how to watch on their phone, TV or computer.";
 
     public override Guid Id => Guid.Parse(PluginGuid);
 
