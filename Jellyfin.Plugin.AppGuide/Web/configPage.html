@@ -14,6 +14,10 @@
                 #AppGuideConfigPage h3 { margin: 1.6em 0 .6em; font-size: 1.1em; font-weight: 600; }
                 #AppGuideConfigPage .inputContainer { margin: 0 0 1em; }
                 #AppGuideConfigPage .checkboxContainer { margin: 0 0 .9em; }
+                #AppGuideConfigPage [data-place] { margin: 0 0 1em; }
+                #AppGuideConfigPage [data-place] .checkboxContainer { margin: 0; }
+                #AppGuideConfigPage [data-place] .fieldDescription { margin: .1em 0 0 2.6em; }
+                #AppGuideConfigPage .ag-na .checkboxContainer { opacity: .5; }
                 #AppGuideConfigPage .ag-app { margin: 0 0 .5em; border: 1px solid rgba(128,128,128,.2); border-radius: 8px; background: rgba(128,128,128,.09); }
                 #AppGuideConfigPage .ag-head { display: flex; align-items: center; gap: .2em; padding: .35em .4em .35em 1em; }
                 #AppGuideConfigPage .ag-name { flex: 1; min-width: 0; padding: .45em 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -66,8 +70,15 @@
 
                 <h3>Options</h3>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ShowWebApp" /><span>Show how to add the website to a phone or tablet's home screen</span></label>
-                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ShowLoginLink" /><span>Show a link to the guide on the sign-in page</span></label>
+
+                <h3>Where people find the guide</h3>
+                <p class="ag-lead">Tick a place to add a link there. Untick it to take the link out again.</p>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ShowLoginLink" /><span>Sign-in page</span></label>
                 <div class="inputContainer" id="LoginLinkBox"><input is="emby-input" type="text" id="LoginLinkText" maxlength="200" label="Link text" /></div>
+                <div data-place="SidebarLink" data-plugin="Custom Menu Links"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="SidebarLink" /><span>Sidebar menu</span></label><div class="fieldDescription"></div></div>
+                <div data-place="ApprovalEmailLink" data-plugin="Account Requests"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ApprovalEmailLink" /><span>Email when an account is approved</span></label><div class="fieldDescription"></div></div>
+                <div data-place="WelcomeGuideLink" data-plugin="Account Requests"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="WelcomeGuideLink" /><span>Welcome guide for new accounts</span></label><div class="fieldDescription"></div></div>
+                <div data-place="InviteLink" data-plugin="Wizarr Invites"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="InviteLink" /><span>Setup steps after joining with an invite</span></label><div class="fieldDescription"></div></div>
 
                 <details>
                     <summary>Custom CSS and server address</summary>
@@ -92,7 +103,7 @@
         (function () {
             var pluginId = '4436b420-d0ed-41e4-8c63-80342fafaeaa';
             var page = document.querySelector('#AppGuideConfigPage');
-            var checks = ['ShowWebApp', 'ShowLoginLink'];
+            var checks = ['ShowWebApp', 'ShowLoginLink', 'SidebarLink', 'ApprovalEmailLink', 'WelcomeGuideLink', 'InviteLink'];
             var fields = [['Name', 'App name'], ['Url', 'Store link'], ['Note', 'Note']];
             var defaults = null;
             var devices = [];
@@ -192,6 +203,18 @@
 
             function syncLink() { $('LoginLinkBox').hidden = !$('ShowLoginLink').checked; }
 
+            // Says which plugin adds each link, and switches off the places whose plugin isn't here.
+            function showPlaces(states) {
+                page.querySelectorAll('[data-place]').forEach(function (el) {
+                    var state = states[el.getAttribute('data-place')];
+                    var plugin = el.getAttribute('data-plugin');
+                    el.querySelector('input').disabled = state !== 'ready';
+                    el.classList.toggle('ag-na', state !== 'ready');
+                    el.querySelector('.fieldDescription').textContent = state === 'ready' ? 'Uses the ' + plugin + ' plugin.'
+                        : state === 'old' ? 'Update the ' + plugin + ' plugin to use this.' : 'Needs the ' + plugin + ' plugin.';
+                });
+            }
+
             function fill(c) {
                 $('GuideTitle').value = c.Title || defaults.Title;
                 $('GuideIntro').value = c.Intro || defaults.Intro;
@@ -261,9 +284,11 @@
                 Dashboard.showLoadingMsg();
                 Promise.all([
                     ApiClient.getJSON(ApiClient.getUrl('guide/defaults')),
-                    ApiClient.getPluginConfiguration(pluginId)
+                    ApiClient.getPluginConfiguration(pluginId),
+                    ApiClient.getJSON(ApiClient.getUrl('guide/places'))
                 ]).then(function (r) {
                     defaults = r[0];
+                    showPlaces(r[2]);
                     fill(r[1]);
                 }).catch(function () {
                     say('Couldn\'t load the settings. Reload the page to try again.', 'err');

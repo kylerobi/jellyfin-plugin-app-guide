@@ -8,6 +8,10 @@ A public page at `https://your-jellyfin/guide` that shows your users how to watc
 - **Website as an app:** on iPhone, iPad and Android, adding your Jellyfin website to the home screen is the recommended option, with an **Add to home screen** button. On Android it installs the web app when the browser allows it; on iPhone and iPad, which don't let websites do that, it shows the taps to finish. You can turn it off.
 - **Quick Connect:** if it's on for your server, the TV guides explain how to sign in without typing a password on the remote.
 - **Sign-in link (optional):** adds a "How to watch on your devices" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
+- **Links in other plugins (optional):** tick a place in the settings and the guide adds its own link there; untick it and the link is taken out again. Nothing else in those plugins' settings changes.
+  - Sidebar menu, through [Custom Menu Links](https://github.com/kylerobi/jellyfin-plugin-custom-menu-links)
+  - Approval email and welcome guide, through [Account Requests](https://github.com/kylerobi/jellyfin-plugin-account-requests)
+  - Invite setup steps, through [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr): links to Jellyfin's download page open the guide instead
 
 - **Custom CSS:** the page uses Jellyfin's default dark look. Custom CSS is added after it; the quickest way is to change the variables on `html:root` (`--bg --box --card --field --line --fg --dim --acc --acc2 --on-acc --radius --btn-radius`). [examples/sign-in-screen.css](examples/sign-in-screen.css) puts the server's splash image behind a dark box with green buttons. Anyone who opens the guide can read the CSS.
 
@@ -20,7 +24,7 @@ The page works without scripts; one small script adds the Copy button and scroll
    - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest.json`
 2. Open the plugin **Catalog**, install **Jellyfin App Guide** (under *General*) and restart Jellyfin.
 
-Requires Jellyfin 12 or newer. If you used the sign-in link, untick it and save before uninstalling, so the link is removed.
+Requires Jellyfin 12 or newer. If you added links to the guide, untick them and save before uninstalling, so they're removed.
 
 ## Build
 

@@ -1,5 +1,6 @@
 using Jellyfin.Plugin.AppGuide.Configuration;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Net;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Model.Plugins;
@@ -50,12 +51,20 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override void UpdateConfiguration(BasePluginConfiguration configuration)
     {
+        var before = Configuration;
         base.UpdateConfiguration(configuration);
-        ApplyLoginLink();
+        ApplyLinks(before);
     }
 
-    /// <summary>Adds, updates or removes the guide link in Jellyfin's login disclaimer to match the settings.</summary>
-    internal void ApplyLoginLink() => LoginLink.Apply(_serverConfig, Configuration, _logger);
+    /// <summary>
+    /// Adds, updates or removes the guide links on the sign-in page and in other plugins to match the settings.
+    /// </summary>
+    /// <param name="before">The settings until now, or null when nothing was changed (at startup).</param>
+    internal void ApplyLinks(PluginConfiguration? before)
+    {
+        LoginLink.Apply(_serverConfig, Configuration, _logger);
+        OtherPlugins.Apply(before, Configuration, _serverConfig.GetNetworkConfiguration().BaseUrl, _logger);
+    }
 
     public IEnumerable<PluginPageInfo> GetPages()
     {
