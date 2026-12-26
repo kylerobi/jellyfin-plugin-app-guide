@@ -26,6 +26,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         : base(applicationPaths, xmlSerializer)
     {
         _serverConfig = serverConfig;
+        WebClientPath = applicationPaths.WebPath;
         _logger = logger;
         Instance = this;
     }
@@ -40,6 +41,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <summary>Gets a value indicating whether this server accepts Quick Connect.</summary>
     internal bool QuickConnectOn => _serverConfig.Configuration.QuickConnectAvailable;
+
+    /// <summary>Gets the folder with Jellyfin's web client.</summary>
+    internal string? WebClientPath { get; }
 
     /// <summary>Gets the server name from Dashboard → General, or "Jellyfin" when none is set.</summary>
     internal string ServerName => _serverConfig.Configuration.ServerName is { } name && !string.IsNullOrWhiteSpace(name) ? name.Trim() : "Jellyfin";

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using Jellyfin.Plugin.AppGuide.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -55,6 +56,42 @@ public class AppGuideController : ControllerBase
         LoginLinkText = GuidePage.DefaultLinkText,
         Devices = Devices.All.Select(d => new { d.Key, d.Name, Hidden = false, d.Apps })
     });
+
+    /// <summary>
+    /// Jellyfin's own web app details with this server's name, so an app installed from the guide is called that.
+    /// It has its own id: with Jellyfin's, the browser would later rename the app back to "Jellyfin".
+    /// </summary>
+    [HttpGet("app.webmanifest")]
+    [HttpHead("app.webmanifest")]
+    public IActionResult Manifest()
+    {
+        var root = Request.PathBase.ToUriComponent().TrimEnd('/');
+        var web = root + "/web/";
+        try
+        {
+            var file = Path.Combine(Plugin.Instance!.WebClientPath!, "manifest.json");
+            var manifest = JsonNode.Parse(System.IO.File.ReadAllText(file))!.AsObject();
+            var name = Plugin.Instance.ServerName;
+            manifest["name"] = name;
+            manifest["short_name"] = name;
+            manifest["id"] = root + "/guide/app";
+            manifest["scope"] = web;
+            manifest["start_url"] = web + (manifest["start_url"]?.GetValue<string>() ?? string.Empty);
+            foreach (var icon in manifest["icons"]!.AsArray())
+            {
+                icon!["src"] = web + icon["src"]!.GetValue<string>();
+            }
+
+            Response.Headers.CacheControl = "no-cache";
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return Content(manifest.ToJsonString(), "application/manifest+json; charset=utf-8", Encoding.UTF8);
+        }
+        catch (Exception)
+        {
+            // Not the file this expects (a changed web client, say): Jellyfin's own still installs, under its own name.
+            return Redirect(web + "manifest.json");
+        }
+    }
 
     [HttpGet("custom.css")]
     [HttpHead("custom.css")]

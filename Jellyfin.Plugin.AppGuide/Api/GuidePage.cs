@@ -81,7 +81,7 @@ internal static class GuidePage
           addButtons();
           document.querySelectorAll('.pick').forEach(function(r){r.addEventListener('change',function(){if(matchMedia('(max-width:760px)').matches){document.getElementById('g-'+r.value).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}})});
 
-          // The page carries Jellyfin's own web app manifest, so adding this page to the home screen adds Jellyfin.
+          // The page carries a web app manifest that opens Jellyfin, so adding this page to the home screen adds Jellyfin.
           function addButtons(){
             var site=document.body.dataset.site,ua=navigator.userAgent,ready=null;
             var here=(location.origin+location.pathname).replace(/\/guide\/?$/i,'')===site;
@@ -158,8 +158,8 @@ internal static class GuidePage
 
         if (cfg.ShowWebApp)
         {
-            // Jellyfin's own web app details: adding this page to a home screen adds Jellyfin.
-            sb.Append("<link rel=\"manifest\" href=\"").Append(E(view.WebPath)).Append("manifest.json\">")
+            // Jellyfin's web app details with the server's name: adding this page to a home screen adds Jellyfin.
+            sb.Append("<link rel=\"manifest\" href=\"").Append(E(view.WebPath)).Append("../guide/app.webmanifest\">")
               .Append("<link rel=\"apple-touch-icon\" href=\"").Append(E(view.WebPath)).Append("favicons/touchicon512.png\">")
               .Append("<meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"").Append(E(view.ServerName)).Append("\">");
         }
@@ -249,7 +249,7 @@ internal static class GuidePage
                 signIn)
             : Steps(
                 Step("Open " + server + " in Chrome", "Other browsers work too, but their menus look a little different.", open),
-                ChromeTaps(site),
+                ChromeTaps(site, server),
                 signIn));
     }
 
@@ -260,10 +260,10 @@ internal static class GuidePage
         + Step("Tap Add to Home Screen", "If you don't see it, tap <b>View More</b> or scroll down. Leave <b>Open as Web App</b> on, then tap <b>Add</b>.", ShowMe(PhonePictures.AddToHome(site) + PhonePictures.Confirm(WebUtility.HtmlDecode(server))));
 
     // Chrome renamed this menu item in 2026, so the step names the older ones too.
-    private static string ChromeTaps(string site) =>
+    private static string ChromeTaps(string site, string server) =>
         Step("Tap the ⋮ menu", "It's at the right end of the address bar.", ShowMe(PhonePictures.ChromeMenu(site)))
         + Step("Tap Install and create shortcut", "On some phones it's called <b>Install app</b> or <b>Add to Home screen</b>. Then tap <b>Install</b>, or <b>Add</b> if that's what you see.",
-            ShowMe(PhonePictures.ChromeInstall(site) + PhonePictures.ChromeConfirm(site)));
+            ShowMe(PhonePictures.ChromeInstall(site) + PhonePictures.ChromeConfirm(site, WebUtility.HtmlDecode(server))));
 
     private static string ShowMe(string pictures) =>
         "<details class=\"where\"><summary>Show me where</summary>" + pictures + "<p>Your phone may look a little different.</p></details>";
@@ -277,7 +277,7 @@ internal static class GuidePage
             ? Steps(
                 SafariTaps(site, server))
             : Steps(
-                ChromeTaps(site));
+                ChromeTaps(site, server));
         return "<div class=\"add\" id=\"add-" + d.Key + "\" hidden><button type=\"button\" class=\"btn\">Add to home screen</button><p>Or follow the steps yourself:</p></div>"
             + "<dialog id=\"sheet-" + d.Key + "\" aria-labelledby=\"sheet-" + d.Key + "-h\"><h2 id=\"sheet-" + d.Key + "-h\" tabindex=\"-1\" autofocus>Almost there</h2><p>"
             + (iphone ? "Your iPhone or iPad needs you to finish this part." : "Your browser needs you to finish this part.") + "</p>" + taps

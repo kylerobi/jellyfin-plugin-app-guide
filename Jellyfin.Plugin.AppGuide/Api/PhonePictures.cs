@@ -55,11 +55,11 @@ internal static class PhonePictures
         + "<path class='p-line' d='M50 121h10M55 109v8M52 114l3 3 3-3'/><text class='p-text' x='70' y='120'>Install and create shortcut</text>"
         + "<rect class='p-ring' x='38' y='100' width='180' height='31' rx='15.5'/>" + Rows(48, 144, 2));
 
-    /// <summary>Chrome's question before it installs, with Install circled. It shows the name from Jellyfin's own web app details.</summary>
-    internal static string ChromeConfirm(string site) => TopPicture(208, "Install is at the bottom of the box that opens",
+    /// <summary>Chrome's question before it installs, with Install circled.</summary>
+    internal static string ChromeConfirm(string site, string server) => TopPicture(208, "Install is at the bottom of the box that opens",
         ChromeBar(site) + "<rect class='p-shade' x='10' y='10' width='220' height='220' rx='28'/><g transform='translate(0 24)'><rect class='p-panel' x='22' y='44' width='196' height='122' rx='20'/>"
         + "<text class='p-text p-bold' x='38' y='68'>Install app</text><rect class='p-chip' x='38' y='80' width='32' height='32' rx='8'/>"
-        + "<text class='p-text' x='80' y='94'>Jellyfin</text><text class='p-host p-left' x='80' y='108'>" + Host(site) + "</text>"
+        + "<text class='p-text' x='80' y='94'>" + Short(server, 20) + "</text><text class='p-host p-left' x='80' y='108'>" + Host(site) + "</text>"
         + "<text class='p-text p-mid' x='134' y='145'>Cancel</text><text class='p-text p-mid p-bold' x='186' y='145'>Install</text><rect class='p-ring' x='160' y='127' width='52' height='28' rx='14'/></g>");
 
     // The top half of a phone, where Chrome keeps its bar.
