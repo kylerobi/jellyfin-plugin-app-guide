@@ -3,8 +3,8 @@ using System.Net;
 namespace Jellyfin.Plugin.AppGuide.Api;
 
 /// <summary>
-/// Drawings of an iPhone in Safari with the button to tap circled. Drawn rather than screenshots so they stay sharp,
-/// follow the page's colours and show this server's own address. Parts that differ between iPhones are left as plain shapes.
+/// Drawings of an iPhone in Safari and an Android phone in Chrome, with the button to tap circled. Drawn rather than screenshots so they stay sharp,
+/// follow the page's colours and show this server's own address. Parts that differ between phones are left as plain shapes.
 /// </summary>
 internal static class PhonePictures
 {
@@ -43,6 +43,35 @@ internal static class PhonePictures
         + "<path class='p-rule' d='M26 114h188'/><text class='p-text' x='26' y='140'>Open as Web App</text>"
         + "<rect class='p-on' x='180' y='125' width='34' height='20' rx='10'/><circle class='p-knob' cx='204' cy='135' r='8'/>"
         + "<rect class='p-ring' x='182' y='22' width='40' height='28' rx='14'/>");
+
+    /// <summary>Chrome's bar with the ⋮ menu circled.</summary>
+    internal static string ChromeMenu(string site) => TopPicture(160, "The menu button is at the right end of the address bar, at the top of the screen",
+        ChromeBar(site) + "<path class='p-arrow' d='M208 92v-18M201 80l7-7 7 7'/>" + Ring(208, 46, 17)
+        + "<rect class='p-soft' x='24' y='82' width='150' height='20' rx='8'/><rect class='p-soft' x='24' y='112' width='92' height='34' rx='8'/><rect class='p-soft' x='124' y='112' width='92' height='34' rx='8'/>");
+
+    /// <summary>Chrome's menu with the install choice circled.</summary>
+    internal static string ChromeInstall(string site) => TopPicture(216, "Install and create shortcut is in the menu that opens",
+        ChromeBar(site) + "<rect class='p-panel' x='32' y='30' width='192' height='168' rx='14'/>" + Rows(48, 48, 2)
+        + "<path class='p-line' d='M50 121h10M55 109v8M52 114l3 3 3-3'/><text class='p-text' x='70' y='120'>Install and create shortcut</text>"
+        + "<rect class='p-ring' x='38' y='100' width='180' height='31' rx='15.5'/>" + Rows(48, 144, 2));
+
+    /// <summary>Chrome's question before it installs, with Install circled. It shows the name from Jellyfin's own web app details.</summary>
+    internal static string ChromeConfirm(string site) => TopPicture(208, "Install is at the bottom of the box that opens",
+        ChromeBar(site) + "<rect class='p-shade' x='10' y='10' width='220' height='220' rx='28'/><g transform='translate(0 24)'><rect class='p-panel' x='22' y='44' width='196' height='122' rx='20'/>"
+        + "<text class='p-text p-bold' x='38' y='68'>Install app</text><rect class='p-chip' x='38' y='80' width='32' height='32' rx='8'/>"
+        + "<text class='p-text' x='80' y='94'>Jellyfin</text><text class='p-host p-left' x='80' y='108'>" + Host(site) + "</text>"
+        + "<text class='p-text p-mid' x='134' y='145'>Cancel</text><text class='p-text p-mid p-bold' x='186' y='145'>Install</text><rect class='p-ring' x='160' y='127' width='52' height='28' rx='14'/></g>");
+
+    // The top half of a phone, where Chrome keeps its bar.
+    private static string TopPicture(int height, string label, string shapes) =>
+        "<svg class=\"phone top\" viewBox=\"0 0 240 " + height + "\" role=\"img\" aria-label=\"" + label + "\">"
+        + "<rect class='p-body' x='4' y='4' width='232' height='" + (height + 80) + "' rx='34'/><rect class='p-screen' x='10' y='10' width='220' height='" + (height + 80) + "' rx='28'/><circle class='p-chip' cx='120' cy='21' r='4'/>"
+        + shapes + "</svg>";
+
+    // Home, the address, the tabs button and the menu.
+    private static string ChromeBar(string site) =>
+        "<path class='p-line' d='M22 46l7-6 7 6M24 45v7h10v-7'/><rect class='p-chip' x='46' y='32' width='118' height='28' rx='14'/><text class='p-host' x='105' y='49.5'>" + Host(site)
+        + "</text><rect class='p-line' x='173' y='40' width='12' height='12' rx='2.5'/><circle class='p-knob' cx='208' cy='40' r='1.7'/><circle class='p-knob' cx='208' cy='46' r='1.7'/><circle class='p-knob' cx='208' cy='52' r='1.7'/>";
 
     private static string Picture(int height, string label, string shapes) =>
         "<svg class=\"phone\" viewBox=\"0 0 240 " + height + "\" role=\"img\" aria-label=\"" + label + "\">"

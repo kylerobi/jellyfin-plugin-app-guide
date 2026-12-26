@@ -17,7 +17,7 @@ Test builds are numbered `<latest release>.<100 + commit count>` (`0.1.0.<n>` be
 - The settings page must work in a real Jellyfin before any beta: load it, save, reload, and press **Save and open guide** (Docker `jellyfin/jellyfin:latest`, Playwright). Compiling does not catch script errors in `Web/configPage.html`.
 - `Api/Devices.cs` holds the devices, their built-in apps and the browser detection. Settings only store what differs from the built-in values, so defaults can improve in an update.
 - `LoginLink` only touches the text between its own markers in the login disclaimer.
-- **Add to home screen**: the guide links Jellyfin's own `/web/manifest.json`, so adding the guide page adds Jellyfin. The button only shows on the visitor's own phone and only at the address the guide gives out (`data-site`). iOS has no install API and `navigator.share` doesn't offer Add to Home Screen, so it opens a sheet with the taps left; where Safari keeps Share differs by iOS version and tab layout, so the steps cover each. `Api/PhonePictures.cs` draws the "Show me where" iPhone screens as SVG.
+- **Add to home screen**: the guide links Jellyfin's own `/web/manifest.json`, so adding the guide page adds Jellyfin. The button only shows on the visitor's own phone and only at the address the guide gives out (`data-site`). iOS has no install API and `navigator.share` doesn't offer Add to Home Screen, so it opens a sheet with the taps left; where Safari keeps Share differs by iOS version and tab layout, so the steps cover each. `Api/PhonePictures.cs` draws the "Show me where" iPhone and Android screens as SVG.
 - The page is served by `AppGuideController` (`[AllowAnonymous]`, route `guide`).
 
 ## Releases

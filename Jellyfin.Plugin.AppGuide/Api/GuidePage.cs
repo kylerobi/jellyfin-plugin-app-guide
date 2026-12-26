@@ -65,9 +65,9 @@ internal static class GuidePage
         dialog{width:min(26rem,calc(100% - 2rem));padding:1.6rem 1.4rem;border:1px solid var(--line);border-radius:var(--radius);background:#1c1c1c;color:var(--fg)}
         dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{margin:0 0 .4rem;outline:0}dialog .steps{margin-bottom:.6rem}dialog>p{margin:0 0 1.4rem;color:var(--dim)}dialog .btn{display:block;width:100%}
         .where{margin-top:.6rem}.where summary{display:inline-block;padding:.3rem 0;background:none;color:var(--fg);font-size:.95rem;font-weight:600;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;list-style:none}.where summary::-webkit-details-marker{display:none}
-        .where p{font-size:.88rem;margin:.5rem 0 0}.phone{display:block;width:100%;max-width:17rem;margin-top:.7rem;-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+        .where p{font-size:.88rem;margin:.5rem 0 0}.phone{display:block;width:100%;max-width:17rem;margin-top:.7rem;-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}.phone.top{-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
         .phone *{stroke:none}.phone .p-panel{stroke:#ffffff1f;stroke-width:1}.p-body{fill:#4a4a4d}.p-screen{fill:#0b0b0c}.p-soft{fill:#ffffff24}.p-chip{fill:#48484b}.p-panel{fill:#2a2a2d}.phone .p-line,.phone .p-rule{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.phone .p-rule{stroke:#ffffff24}
-        .p-text,.p-small{fill:#fff;font-size:11.5px}.p-small{font-size:9px;text-anchor:middle}.p-mid,.p-host{text-anchor:middle}.p-host{fill:#fff;font-size:10px}.p-bold{font-weight:700}.p-on{fill:#34c759}.p-knob{fill:#fff}
+        .p-text,.p-small{fill:#fff;font-size:11.5px}.p-small{font-size:9px;text-anchor:middle}.p-mid,.p-host{text-anchor:middle}.p-host{fill:#fff;font-size:10px}.p-left{text-anchor:start;fill:#ffffffa6}.p-shade{fill:#0009}.p-bold{font-weight:700}.p-on{fill:#34c759}.p-knob{fill:#fff}
         .phone .p-ring,.phone .p-arrow{fill:none;stroke:var(--line-acc,var(--acc));stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
         .foot{margin-top:1.6rem;text-align:center;font-size:.95rem}
         [hidden]{display:none!important}
@@ -249,8 +249,7 @@ internal static class GuidePage
                 signIn)
             : Steps(
                 Step("Open " + server + " in Chrome", "Other browsers work too, but their menus look a little different.", open),
-                Step("Tap the ⋮ menu", "It's in the top corner of the screen."),
-                Step("Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm."),
+                ChromeTaps(site),
                 signIn));
     }
 
@@ -260,8 +259,14 @@ internal static class GuidePage
         + Step("Tap Share " + ShareIcon, "It's in the menu that opens.", ShowMe(PhonePictures.Share(site)))
         + Step("Tap Add to Home Screen", "If you don't see it, tap <b>View More</b> or scroll down. Leave <b>Open as Web App</b> on, then tap <b>Add</b>.", ShowMe(PhonePictures.AddToHome(site) + PhonePictures.Confirm(WebUtility.HtmlDecode(server))));
 
+    // Chrome renamed this menu item in 2026, so the step names the older ones too.
+    private static string ChromeTaps(string site) =>
+        Step("Tap the ⋮ menu", "It's at the right end of the address bar.", ShowMe(PhonePictures.ChromeMenu(site)))
+        + Step("Tap Install and create shortcut", "On some phones it's called <b>Install app</b> or <b>Add to Home screen</b>. Then tap <b>Install</b>, or <b>Add</b> if that's what you see.",
+            ShowMe(PhonePictures.ChromeInstall(site) + PhonePictures.ChromeConfirm(site)));
+
     private static string ShowMe(string pictures) =>
-        "<details class=\"where\"><summary>Show me where</summary>" + pictures + "<p>Your iPhone may look a little different.</p></details>";
+        "<details class=\"where\"><summary>Show me where</summary>" + pictures + "<p>Your phone may look a little different.</p></details>";
 
     // Hidden until the script finds it works here: the visitor's own phone, at the address the app should open.
     // Android can install from the button. iPhones don't let a website do that, so there it shows the taps left.
@@ -272,8 +277,7 @@ internal static class GuidePage
             ? Steps(
                 SafariTaps(site, server))
             : Steps(
-                Step("Tap the ⋮ menu", "It's in the top corner of the screen."),
-                Step("Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm."));
+                ChromeTaps(site));
         return "<div class=\"add\" id=\"add-" + d.Key + "\" hidden><button type=\"button\" class=\"btn\">Add to home screen</button><p>Or follow the steps yourself:</p></div>"
             + "<dialog id=\"sheet-" + d.Key + "\" aria-labelledby=\"sheet-" + d.Key + "-h\"><h2 id=\"sheet-" + d.Key + "-h\" tabindex=\"-1\" autofocus>Almost there</h2><p>"
             + (iphone ? "Your iPhone or iPad needs you to finish this part." : "Your browser needs you to finish this part.") + "</p>" + taps
