@@ -43,6 +43,7 @@ internal static class Devices
         new("appletv", "Apple TV", "Apple TV", "App Store", DeviceKind.Tv,
             "<rect x='3' y='8' width='18' height='8' rx='2.5'/><path d='M12 12v.01'/>",
             [
+                App("Neptune Media Player", "https://apps.apple.com/us/app/neptune-media-player/id6756797773", "Made for Apple TV. Free, with optional paid extras. Needs tvOS 26 or newer."),
                 App("Swiftfin", "https://apps.apple.com/app/swiftfin/id1604098728", "It's free and made by the Jellyfin team."),
                 App("Infuse", "https://apps.apple.com/app/infuse-video-player/id1136220934", "A polished player with a free version. Some formats need a paid upgrade.")
             ]),
