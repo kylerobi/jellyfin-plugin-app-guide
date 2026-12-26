@@ -147,22 +147,22 @@ internal static class GuidePage
     }
 
     /// <summary>One way to watch on a device: a row people click to see its steps.</summary>
-    private sealed record Option(string Title, string Summary, string Steps, bool Recommended = false);
+    private sealed record Option(string Title, string Summary, string Steps);
 
     private static void Guide(StringBuilder sb, Device d, IReadOnlyList<GuideApp> apps, bool webApp, string site, bool quickConnect)
     {
-        // The first app is recommended, and so is the website, which comes right after it.
+        // The first option is the recommended one: the website where it works well, otherwise the first app.
         var web = d.Kind switch
         {
-            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site), true),
-            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site), true),
+            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site)),
+            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site)),
             _ => null
         };
         var several = apps.Count + (web is null ? 0 : 1) > 1;
-        var options = apps.Select((a, i) => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several), i == 0)).ToList();
+        var options = apps.Select(a => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several))).ToList();
         if (web is not null)
         {
-            options.Insert(Math.Min(1, options.Count), web);
+            options.Insert(0, web);
         }
 
         sb.Append("<h2>Watch on your ").Append(E(d.Noun)).Append("</h2>");
@@ -178,7 +178,7 @@ internal static class GuidePage
             // The shared name makes the browser close one option when another opens.
             sb.Append("<details class=\"option\" name=\"o-").Append(d.Key).Append('"').Append(i == 0 ? " open" : string.Empty)
               .Append("><summary><span class=\"what\"><span class=\"title\">").Append(options[i].Title)
-              .Append(options[i].Recommended ? "<span class=\"badge\">Recommended</span>" : string.Empty).Append("</span>");
+              .Append(i == 0 ? "<span class=\"badge\">Recommended</span>" : string.Empty).Append("</span>");
             if (options[i].Summary.Length > 0)
             {
                 sb.Append("<span class=\"sum\">").Append(options[i].Summary).Append("</span>");

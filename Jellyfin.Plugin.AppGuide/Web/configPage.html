@@ -122,6 +122,11 @@
                 return b;
             }
 
+            // On computers, and on phones with the home screen steps on, the guide recommends the website above the apps.
+            function websiteFirst(d) {
+                return d.Key === 'computer' || ((d.Key === 'iphone' || d.Key === 'android') && $('ShowWebApp').checked);
+            }
+
             // One line per device; clicking it opens its apps.
             function draw() {
                 var box = $('Devices');
@@ -151,7 +156,7 @@
                         d.Apps.forEach(function (app, i) {
                             var one = make('div', 'ag-one');
                             var oneHead = make('div', 'ag-onehead');
-                            oneHead.appendChild(make('span', '', i === 0 ? 'Recommended' : 'Another option'));
+                            oneHead.appendChild(make('span', '', i > 0 ? 'Another option' : websiteFirst(d) ? 'First app, after the website' : 'Recommended'));
                             var icons = make('div');
                             if (i > 0) { icons.appendChild(iconButton('arrow_upward', 'Move up', false, function () { d.Apps.splice(i - 1, 0, d.Apps.splice(i, 1)[0]); draw(); })); }
                             icons.appendChild(iconButton('delete', 'Remove app', false, function () { d.Apps.splice(i, 1); draw(); }));
@@ -228,6 +233,7 @@
             }
 
             $('ShowLoginLink').addEventListener('change', syncLink);
+            $('ShowWebApp').addEventListener('change', draw);
             $('ResetApps').addEventListener('click', function () { devices = defaults.Devices.map(copyDevice); openKey = ''; draw(); });
 
             $('AppGuideForm').addEventListener('submit', function (e) {
