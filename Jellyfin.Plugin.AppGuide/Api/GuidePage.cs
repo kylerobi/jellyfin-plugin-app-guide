@@ -147,19 +147,19 @@ internal static class GuidePage
     }
 
     /// <summary>One way to watch on a device: a row people click to see its steps.</summary>
-    private sealed record Option(string Title, string Summary, string Steps);
+    private sealed record Option(string Title, string Summary, string Steps, bool Recommended = false);
 
     private static void Guide(StringBuilder sb, Device d, IReadOnlyList<GuideApp> apps, bool webApp, string site, bool quickConnect)
     {
-        // The first app is the recommended one. The website comes right after it, or leads when there are no apps.
+        // The first app is recommended, and so is the website, which comes right after it.
         var web = d.Kind switch
         {
-            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site)),
-            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site)),
+            DeviceKind.Computer => new Option("Your web browser", "Nothing to install.", BrowserSteps(site), true),
+            DeviceKind.Phone when webApp => new Option("Home screen web app", "Nothing to install. Opens full screen, just like an app.", WebAppSteps(d, site), true),
             _ => null
         };
         var several = apps.Count + (web is null ? 0 : 1) > 1;
-        var options = apps.Select(a => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several))).ToList();
+        var options = apps.Select((a, i) => new Option(E(a.Name), E(a.Note), AppSteps(d, a, site, quickConnect, !several), i == 0)).ToList();
         if (web is not null)
         {
             options.Insert(Math.Min(1, options.Count), web);
@@ -178,7 +178,7 @@ internal static class GuidePage
             // The shared name makes the browser close one option when another opens.
             sb.Append("<details class=\"option\" name=\"o-").Append(d.Key).Append('"').Append(i == 0 ? " open" : string.Empty)
               .Append("><summary><span class=\"what\"><span class=\"title\">").Append(options[i].Title)
-              .Append(i == 0 ? "<span class=\"badge\">Recommended</span>" : string.Empty).Append("</span>");
+              .Append(options[i].Recommended ? "<span class=\"badge\">Recommended</span>" : string.Empty).Append("</span>");
             if (options[i].Summary.Length > 0)
             {
                 sb.Append("<span class=\"sum\">").Append(options[i].Summary).Append("</span>");
@@ -215,15 +215,17 @@ internal static class GuidePage
         var name = "<b>" + E(app.Name) + "</b>";
         var note = withNote && !string.IsNullOrWhiteSpace(app.Note) ? " " + E(app.Note) : string.Empty;
         var tv = d.Kind == DeviceKind.Tv;
+        var manual = app.Url == Devices.MoonfinManual;
         var install = d.Kind switch
         {
+            DeviceKind.Tv when manual => name + " isn't in the " + E(d.Store) + " yet, so you add it from a computer. Its install guide shows each step.",
             DeviceKind.Tv => "On your " + E(d.Noun) + ", open the " + E(d.Store) + ", search for " + name + " and install it.",
             DeviceKind.Phone => "Get " + name + " from the " + E(d.Store) + ".",
             _ => "Download " + name + " and install it."
         };
         var button = d.Kind == DeviceKind.Computer && app.Url == Devices.MoonfinComputer
             ? "<div class=\"btns\">" + string.Concat(Devices.MoonfinDownloads.Select(x => Button(x.Url, x.System))) + "</div>"
-            : IsWebLink(app.Url) ? Button(app.Url, tv ? "See it in the store" : "Get " + app.Name, tv) : string.Empty;
+            : IsWebLink(app.Url) ? Button(app.Url, manual ? "Open the install guide" : tv ? "See it in the store" : "Get " + app.Name, tv) : string.Empty;
         var tip = tv && quickConnect
             ? "<p class=\"tip\"><b>Skip typing with the remote.</b> If the app offers Quick Connect, choose it and your TV shows a code. Then open <a href=\"" + E(site) + "/web/#/quickconnect\">Quick Connect</a> on your phone, sign in, and enter the code.</p>"
             : string.Empty;

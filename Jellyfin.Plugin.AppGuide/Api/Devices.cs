@@ -39,6 +39,9 @@ internal static class Devices
     /// <summary>Moonfin's page for every computer. The guide swaps it for one button per system (<see cref="MoonfinDownloads"/>).</summary>
     internal const string MoonfinComputer = "https://github.com/Moonfin-Client/Moonfin-Core/releases/latest";
 
+    /// <summary>How to put Moonfin on TVs whose store doesn't have it. The guide writes a different install step for it.</summary>
+    internal const string MoonfinManual = "https://github.com/Moonfin-Client/Smart-TV/wiki/Installation-and-Sideloading";
+
     internal static readonly IReadOnlyList<(string System, string Url)> MoonfinDownloads =
     [
         ("Windows", MoonfinMicrosoft),
@@ -89,10 +92,16 @@ internal static class Devices
             ]),
         new("samsung", "Samsung TV", "Samsung TV", "Samsung app store", DeviceKind.Tv,
             Tv + "<path d='M9 17l-1.5 3.5M15 17l1.5 3.5'/>",
-            [App("Jellyfin", "https://www.samsung.com/us/tvs/smart-tv/samsung-tv-apps-detail/?appId=3202007021208", "It's free and made by the Jellyfin team. You need a TV from about 2021 or newer.")]),
+            [
+                App("Jellyfin", "https://www.samsung.com/us/tvs/smart-tv/samsung-tv-apps-detail/?appId=3202007021208", "It's free and made by the Jellyfin team. You need a TV from about 2021 or newer."),
+                App("Moonfin", MoonfinManual, "Free, and lets you request movies and shows if this server offers it. Setting it up takes a computer.")
+            ]),
         new("lg", "LG TV", "LG TV", "LG Content Store", DeviceKind.Tv,
             Tv + "<path d='M12 17v3.5M8 20.5h8'/>",
-            [App("Jellyfin", "https://us.lgappstv.com/main/tvapp/detail?appId=1030579", "It's free and made by the Jellyfin team.")]),
+            [
+                App("Jellyfin", "https://us.lgappstv.com/main/tvapp/detail?appId=1030579", "It's free and made by the Jellyfin team."),
+                App("Moonfin", MoonfinManual, "Free, and lets you request movies and shows if this server offers it. Setting it up takes a computer.")
+            ]),
         new("computer", "Windows, Mac & Linux", "computer", "website", DeviceKind.Computer,
             "<rect x='4.5' y='5' width='15' height='10.5' rx='1.5'/><path d='M2.5 19h19'/>",
             [
