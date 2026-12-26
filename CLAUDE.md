@@ -1,6 +1,6 @@
 # Working on this repository
 
-Jellyfin plugin (C#, `Jellyfin.Plugin.AppGuide/`) that serves a public app guide at `/guide` (recommended apps, add-to-home-screen steps) and can add a link to the sign-in page. Targets **Jellyfin 12 / .NET 10 only**. See README.md.
+Jellyfin plugin (C#, `Jellyfin.Plugin.AppGuide/`) that serves a public app guide at `/guide` (pick a device, follow the steps; add-to-home-screen steps for phones) and can add a link to the sign-in page. Targets **Jellyfin 12 / .NET 10 only**. See README.md.
 
 ## Test builds before pull requests
 
@@ -15,7 +15,7 @@ Test builds are numbered `<latest release>.<100 + commit count>` (`0.1.0.<n>` be
 
 - `GuidePage.Render` builds the whole page; every admin-supplied value must be HTML-encoded, and links only if http/https.
 - The settings page must work in a real Jellyfin before any beta: load it, save, reload, and press **Save and open guide** (Docker `jellyfin/jellyfin:latest`, Playwright). Compiling does not catch script errors in `Web/configPage.html`.
-- Settings left at their defaults are saved empty (`CustomApps` off for the app list), so they follow the built-in values in `GuidePage`.
+- `Api/Devices.cs` holds the devices, their built-in apps and the browser detection. Settings only store what differs from the built-in values, so defaults can improve in an update.
 - `LoginLink` only touches the text between its own markers in the login disclaimer.
 - The page is served by `AppGuideController` (`[AllowAnonymous]`, route `guide`).
 

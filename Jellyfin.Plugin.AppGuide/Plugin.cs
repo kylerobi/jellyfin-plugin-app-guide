@@ -38,6 +38,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override Guid Id => Guid.Parse(PluginGuid);
 
+    /// <summary>Gets a value indicating whether this server accepts Quick Connect.</summary>
+    internal bool QuickConnectOn => _serverConfig.Configuration.QuickConnectAvailable;
+
     public override void UpdateConfiguration(BasePluginConfiguration configuration)
     {
         base.UpdateConfiguration(configuration);

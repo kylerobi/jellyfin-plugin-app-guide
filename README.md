@@ -1,14 +1,16 @@
 # Jellyfin App Guide
 
-A public page at `https://your-jellyfin/guide` that tells your users which Jellyfin apps you recommend and how to add your website to a phone or tablet's home screen. No sign-in is needed to read it.
+A public page at `https://your-jellyfin/guide` that shows your users how to watch on their own devices: pick a device, follow three short steps. No sign-in is needed to read it.
 
-- **Recommended apps:** starts with a built-in list (Jellyfin for Android, Swiftfin, Infuse, Jellyfin for Android TV, Jellyfin Desktop). Edit, reorder, remove or add apps from **Dashboard → Jellyfin App Guide**; each has a name, the devices it works on, a download link and a note.
-- **Add to home screen:** step-by-step instructions for iPhone and iPad (Safari) and Android (Chrome), with your server address.
-- **Sign-in link (optional):** adds a "Which app should I use?" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
+- **A guide for every device:** iPhone and iPad, Android, Apple TV, Android TV and Google TV, Fire TV, Roku, Samsung, LG, Xbox, and Windows, Mac and Linux. The page opens on the visitor's own device. Link straight to one with `/guide?device=roku` (`iphone`, `android`, `appletv`, `androidtv`, `firetv`, `roku`, `samsung`, `lg`, `computer`, `xbox`).
+- **Your recommended apps:** every device starts with an app. Change it, add alternatives or hide a device from **Dashboard → Jellyfin App Guide**; the steps are written around whatever you pick.
+- **Website as an app:** steps for adding your Jellyfin website to an iPhone, iPad or Android home screen.
+- **Quick Connect:** if it's on for your server, the TV guides explain how to sign in without typing a password on the remote.
+- **Sign-in link (optional):** adds a "How to watch on your devices" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
 
-- **Custom CSS:** the page uses Jellyfin's default dark look. The **Custom CSS** setting is added after it; change the variables on `html:root` (`--bg --card --field --fg --dim --acc --acc2 --on-acc --radius --btn-radius`) or style `main`, `h1`, `h2`, `.app`, `a.btn`, `.addr`. [examples/sign-in-screen.css](examples/sign-in-screen.css) matches a Jellyfin sign-in screen (splash image behind a dark box, green pill buttons). Anyone who opens the guide can read the CSS.
+- **Custom CSS:** the page uses Jellyfin's default dark look. Custom CSS is added after it; the quickest way is to change the variables on `html:root` (`--bg --box --card --field --line --fg --dim --acc --acc2 --on-acc --radius --btn-radius`). [examples/sign-in-screen.css](examples/sign-in-screen.css) puts the server's splash image behind a dark box with green buttons. Anyone who opens the guide can read the CSS.
 
-The page is plain HTML with no scripts, follows the visitor's light or dark setting, and shows only what you typed in the settings. Everything is HTML-escaped.
+The page works without scripts; one small script adds the Copy button and scrolls to the steps on a phone. Everything you type in the settings is HTML-escaped.
 
 ## Install
 

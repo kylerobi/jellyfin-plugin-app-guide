@@ -13,7 +13,7 @@ public class AppGuideController : ControllerBase
 {
     [HttpGet]
     [HttpHead]
-    public IActionResult Get()
+    public IActionResult Get([FromQuery] string? device = null)
     {
         var cfg = Plugin.Instance?.Configuration ?? new PluginConfiguration();
         var site = Uri.TryCreate(cfg.PublicUrl?.Trim(), UriKind.Absolute, out var u)
@@ -28,11 +28,19 @@ public class AppGuideController : ControllerBase
             cssHref = Request.PathBase.ToUriComponent().TrimEnd('/') + "/guide/custom.css?v=" + hash;
         }
 
+        var nonce = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
         Response.Headers.CacheControl = "no-cache";
+        Response.Headers.Vary = "User-Agent";
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers["Referrer-Policy"] = "no-referrer";
-        Response.Headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self' https: data:; font-src https: data:; style-src 'self' 'unsafe-inline' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
-        return Content(GuidePage.Render(cfg, site, cssHref), "text/html; charset=utf-8", Encoding.UTF8);
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self' https: data:; font-src https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'nonce-" + nonce + "'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+        var view = new GuidePage.View(
+            site,
+            string.IsNullOrEmpty(device) ? Devices.Guess(Request.Headers.UserAgent) : device.ToLowerInvariant(),
+            Plugin.Instance?.QuickConnectOn ?? false,
+            nonce,
+            cssHref);
+        return Content(GuidePage.Render(cfg, view), "text/html; charset=utf-8", Encoding.UTF8);
     }
 
     /// <summary>The built-in texts and app list, so the settings page can start filled in. Holds no settings.</summary>
@@ -43,7 +51,7 @@ public class AppGuideController : ControllerBase
         Title = GuidePage.DefaultTitle,
         Intro = GuidePage.DefaultIntro,
         LoginLinkText = GuidePage.DefaultLinkText,
-        Apps = GuidePage.DefaultApps
+        Devices = Devices.All.Select(d => new { d.Key, d.Name, Hidden = false, d.Apps })
     });
 
     [HttpGet("custom.css")]

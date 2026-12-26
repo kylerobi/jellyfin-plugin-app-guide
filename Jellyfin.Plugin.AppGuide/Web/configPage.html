@@ -28,6 +28,14 @@
                 #AppGuideConfigPage .ag-edit input, #AppGuideConfigPage textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .3em; padding: .55em .6em; background: #292929; color: inherit; border: 1px solid rgba(255,255,255,.16); border-radius: 4px; font: inherit; }
                 #AppGuideConfigPage textarea.ag-code { font-family: monospace; font-size: .92em; }
                 #AppGuideConfigPage .ag-row { display: flex; flex-wrap: wrap; gap: .6em; margin: .8em 0 0; }
+                #AppGuideConfigPage .ag-lead { margin: -.2em 0 .9em; opacity: .75; }
+                #AppGuideConfigPage .ag-off .ag-name { opacity: .5; }
+                #AppGuideConfigPage .ag-one { padding: .2em 1em .6em; }
+                #AppGuideConfigPage .ag-one + .ag-one { border-top: 1px solid rgba(128,128,128,.2); }
+                #AppGuideConfigPage .ag-onehead { display: flex; align-items: center; justify-content: space-between; min-height: 2.6em; font-size: .9em; font-weight: 600; }
+                #AppGuideConfigPage .ag-one .ag-edit { padding: 0; }
+                #AppGuideConfigPage .ag-one .ag-wide { grid-column: 1 / -1; }
+                #AppGuideConfigPage .ag-add { margin: 0 1em 1em; padding: 0; background: none; border: 0; color: #00a4dc; font: inherit; cursor: pointer; }
                 #AppGuideConfigPage details { margin: 1.4em 0; }
                 #AppGuideConfigPage summary { cursor: pointer; font-weight: 600; }
                 #AppGuideConfigPage details[open] summary { margin-bottom: 1em; }
@@ -50,9 +58,9 @@
                 <div class="inputContainer"><label for="GuideIntro">Text under the heading</label><textarea id="GuideIntro" rows="2" maxlength="400"></textarea></div>
 
                 <h3>Apps you recommend</h3>
-                <div id="Apps"></div>
+                <p class="ag-lead">Every device already has an app, and the guide writes the steps for you. Click a device to change its app.</p>
+                <div id="Devices"></div>
                 <div class="ag-row">
-                    <button is="emby-button" type="button" class="raised emby-button" id="AddApp"><span>Add an app</span></button>
                     <button is="emby-button" type="button" class="raised emby-button" id="ResetApps"><span>Restore default apps</span></button>
                 </div>
 
@@ -85,13 +93,14 @@
             var pluginId = '4436b420-d0ed-41e4-8c63-80342fafaeaa';
             var page = document.querySelector('#AppGuideConfigPage');
             var checks = ['ShowWebApp', 'ShowLoginLink'];
-            var fields = [['Name', 'Name'], ['Devices', 'Works on'], ['Url', 'Download link'], ['Note', 'Note']];
+            var fields = [['Name', 'App name'], ['Url', 'Store link'], ['Note', 'Note']];
             var defaults = null;
-            var apps = [];
-            var openApp = -1;
+            var devices = [];
+            var openKey = '';
 
             function $(id) { return page.querySelector('#' + id); }
-            function copy(list) { return list.map(function (a) { return { Name: a.Name || '', Devices: a.Devices || '', Url: a.Url || '', Note: a.Note || '' }; }); }
+            function copyApps(list) { return (list || []).map(function (a) { return { Name: a.Name || '', Url: a.Url || '', Note: a.Note || '' }; }); }
+            function copyDevice(d) { return { Key: d.Key, Hidden: !!d.Hidden, Apps: copyApps(d.Apps) }; }
             function say(text, kind) { $('Msg').textContent = text; $('Msg').className = 'ag-msg' + (kind ? ' ag-' + kind : ''); }
             function make(tag, cls, text) {
                 var el = document.createElement(tag);
@@ -113,55 +122,64 @@
                 return b;
             }
 
-            function move(from, to) {
-                apps.splice(to, 0, apps.splice(from, 1)[0]);
-                if (openApp === from) { openApp = to; } else if (openApp === to) { openApp = from; }
-                draw();
-            }
-
-            // One line per app; clicking it opens its fields.
+            // One line per device; clicking it opens its apps.
             function draw() {
-                var box = $('Apps');
+                var box = $('Devices');
                 box.textContent = '';
-                apps.forEach(function (app, i) {
-                    var card = make('div', 'ag-app');
+                devices.forEach(function (d, n) {
+                    var isOpen = openKey === d.Key;
+                    var card = make('div', 'ag-app' + (d.Hidden ? ' ag-off' : ''));
                     var head = make('div', 'ag-head');
                     var name = make('button', 'ag-name');
                     name.type = 'button';
-                    name.setAttribute('aria-expanded', String(openApp === i));
-                    var title = make('b', '', app.Name || 'New app');
-                    var devices = make('span', '', app.Devices);
-                    name.appendChild(title);
-                    name.appendChild(devices);
-                    function toggle() { openApp = openApp === i ? -1 : i; draw(); }
+                    name.setAttribute('aria-expanded', String(isOpen));
+                    name.appendChild(make('b', '', defaults.Devices[n].Name));
+                    var summary = make('span');
+                    function summarise() {
+                        var names = d.Apps.map(function (a) { return a.Name; }).filter(Boolean).join(', ');
+                        summary.textContent = d.Hidden ? 'Not in the guide' : names || 'No app';
+                    }
+                    summarise();
+                    name.appendChild(summary);
+                    function toggle() { openKey = isOpen ? '' : d.Key; draw(); }
                     name.addEventListener('click', toggle);
                     head.appendChild(name);
                     head.appendChild(iconButton('edit', 'Edit', false, toggle));
-                    head.appendChild(iconButton('arrow_upward', 'Move up', i === 0, function () { move(i, i - 1); }));
-                    head.appendChild(iconButton('arrow_downward', 'Move down', i === apps.length - 1, function () { move(i, i + 1); }));
-                    head.appendChild(iconButton('delete', 'Remove', false, function () {
-                        apps.splice(i, 1);
-                        if (openApp === i) { openApp = -1; } else if (openApp > i) { openApp--; }
-                        draw();
-                    }));
+                    head.appendChild(iconButton(d.Hidden ? 'visibility_off' : 'visibility', d.Hidden ? 'Show in the guide' : 'Hide from the guide', false, function () { d.Hidden = !d.Hidden; draw(); }));
                     card.appendChild(head);
-                    if (openApp === i) {
-                        var edit = make('div', 'ag-edit');
-                        fields.forEach(function (f) {
-                            var label = make('label', '', f[1]);
-                            var input = make('input');
-                            input.type = 'text';
-                            input.value = app[f[0]];
-                            input.setAttribute('data-field', f[0]);
-                            input.addEventListener('input', function () {
-                                app[f[0]] = input.value;
-                                title.textContent = app.Name || 'New app';
-                                devices.textContent = app.Devices;
+                    if (isOpen) {
+                        d.Apps.forEach(function (app, i) {
+                            var one = make('div', 'ag-one');
+                            var oneHead = make('div', 'ag-onehead');
+                            oneHead.appendChild(make('span', '', i === 0 ? 'Recommended' : 'Another option'));
+                            var icons = make('div');
+                            if (i > 0) { icons.appendChild(iconButton('arrow_upward', 'Move up', false, function () { d.Apps.splice(i - 1, 0, d.Apps.splice(i, 1)[0]); draw(); })); }
+                            icons.appendChild(iconButton('delete', 'Remove app', false, function () { d.Apps.splice(i, 1); draw(); }));
+                            oneHead.appendChild(icons);
+                            one.appendChild(oneHead);
+                            var edit = make('div', 'ag-edit');
+                            fields.forEach(function (f) {
+                                var label = make('label', f[0] === 'Note' ? 'ag-wide' : '', f[1]);
+                                var input = make('input');
+                                input.type = 'text';
+                                input.value = app[f[0]];
+                                input.setAttribute('data-field', f[0]);
+                                input.addEventListener('input', function () { app[f[0]] = input.value; summarise(); });
+                                label.appendChild(input);
+                                edit.appendChild(label);
                             });
-                            label.appendChild(input);
-                            edit.appendChild(label);
+                            one.appendChild(edit);
+                            card.appendChild(one);
                         });
-                        card.appendChild(edit);
+                        var add = make('button', 'ag-add', d.Apps.length ? 'Add another app' : 'Add an app');
+                        add.type = 'button';
+                        add.addEventListener('click', function () {
+                            d.Apps.push({ Name: '', Url: '', Note: '' });
+                            draw();
+                            var names = page.querySelectorAll('[data-field="Name"]');
+                            names[names.length - 1].focus();
+                        });
+                        card.appendChild(add);
                     }
                     box.appendChild(card);
                 });
@@ -176,8 +194,10 @@
                 $('PublicUrl').value = c.PublicUrl || '';
                 $('CustomCss').value = c.CustomCss || '';
                 checks.forEach(function (id) { $(id).checked = !!c[id]; });
-                apps = copy(c.CustomApps ? c.AppList || [] : defaults.Apps);
-                openApp = -1;
+                devices = defaults.Devices.map(function (d) {
+                    var own = (c.Devices || []).filter(function (x) { return x.Key === d.Key; })[0];
+                    return copyDevice(own || d);
+                });
                 draw();
                 syncLink();
             }
@@ -188,9 +208,11 @@
             }
 
             function save() {
-                apps = copy(apps).map(function (a) {
-                    return { Name: a.Name.trim(), Devices: a.Devices.trim(), Url: link(a.Url), Note: a.Note.trim() };
-                }).filter(function (a) { return a.Name; });
+                devices.forEach(function (d) {
+                    d.Apps = d.Apps.map(function (a) {
+                        return { Name: a.Name.trim(), Url: link(a.Url), Note: a.Note.trim() };
+                    }).filter(function (a) { return a.Name; });
+                });
                 return ApiClient.getPluginConfiguration(pluginId).then(function (c) {
                     // Text left as it came is saved empty, so it keeps following the built-in text.
                     function own(id, key) { var v = $(id).value.trim(); return v === defaults[key] ? '' : v; }
@@ -200,20 +222,13 @@
                     c.PublicUrl = link($('PublicUrl').value);
                     c.CustomCss = $('CustomCss').value;
                     checks.forEach(function (id) { c[id] = $(id).checked; });
-                    c.CustomApps = JSON.stringify(apps) !== JSON.stringify(copy(defaults.Apps));
-                    c.AppList = c.CustomApps ? apps : [];
+                    c.Devices = devices.filter(function (d, n) { return JSON.stringify(d) !== JSON.stringify(copyDevice(defaults.Devices[n])); });
                     return ApiClient.updatePluginConfiguration(pluginId, c).then(function () { fill(c); });
                 });
             }
 
             $('ShowLoginLink').addEventListener('change', syncLink);
-            $('AddApp').addEventListener('click', function () {
-                apps.push({ Name: '', Devices: '', Url: '', Note: '' });
-                openApp = apps.length - 1;
-                draw();
-                page.querySelector('[data-field="Name"]').focus();
-            });
-            $('ResetApps').addEventListener('click', function () { apps = copy(defaults.Apps); openApp = -1; draw(); });
+            $('ResetApps').addEventListener('click', function () { devices = defaults.Devices.map(copyDevice); openKey = ''; draw(); });
 
             $('AppGuideForm').addEventListener('submit', function (e) {
                 e.preventDefault();
