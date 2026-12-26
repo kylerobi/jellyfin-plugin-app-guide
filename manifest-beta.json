@@ -6,6 +6,15 @@
     "overview": "A page recommending Jellyfin apps, with add-to-home-screen steps.",
     "owner": "kylerobi",
     "category": "General",
-    "versions": []
+    "versions": [
+      {
+        "version": "0.1.0.101",
+        "changelog": "- Add Jellyfin App Guide plugin",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/kylerobi/jellyfin-plugin-app-guide/releases/download/beta-0.1.0.101/app-guide_0.1.0.101.zip",
+        "checksum": "c80367ecacf2c4943c4fe4673656b11e",
+        "timestamp": "2026-12-26T02:46:21Z"
+      }
+    ]
   }
 ]
