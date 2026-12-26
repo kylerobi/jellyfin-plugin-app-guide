@@ -1,15 +1,28 @@
-/* Matches a Jellyfin sign-in screen: the server's splash image drifting behind a dark, translucent box,
-   dark grey 8px rows, green pill buttons. Change the green (#096b48) to your theme colour. */
+/* Matches a Jellyfin sign-in screen: the server's splash image drifting behind a dark box with green pill buttons.
+   The box is nearly solid and blurs what's behind it, so the text stays easy to read over busy posters.
+   Change the greens (--acc, --acc2, --line-acc) to your theme colour. */
 html:root {
   --bg: #000;
-  --box: #000000bf;
-  --card: #ffffff0f;
-  --field: #333;
+  --box: #0b0d0cf0;
+  --card: #1a1d1c;
+  --field: #2b2f2d;
+  --line: #ffffff24;
+  --fg: #fff;
+  --dim: #c9cdcb;
   --acc: #096b48;
   --acc2: #0e8a5d;
   --on-acc: #fff;
+  --line-acc: #1fb57f; /* outlines and step numbers: a lighter green that shows up on dark */
   --radius: 10px;
 }
+main {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 12px 48px #000000b3;
+}
+.option[open], .steps > li::before, .tip { border-color: var(--line-acc); }
+.pick:checked ~ .devices label { --acc: var(--line-acc); }
+.foot { color: var(--dim); }
 html {
   background: #000 url('/Branding/Splashscreen?format=jpg&foregroundLayer=20.0') top left / 200% fixed;
   animation: guide-drift 150s infinite alternate;
