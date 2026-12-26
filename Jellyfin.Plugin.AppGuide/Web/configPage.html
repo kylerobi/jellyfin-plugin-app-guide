@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Jellyfin App Guide</title></head>
+<body>
+<div id="AppGuideConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <h2>Jellyfin App Guide</h2>
+            <p>A public page for your users with the apps you recommend and how to add your site to a phone or tablet's home screen. Anyone with the link can read it, so only put in what you'd tell any visitor.</p>
+            <p>Page address: <code id="GuideUrl"></code> <a is="emby-linkbutton" class="raised" id="OpenGuide" href="#" target="_blank" rel="noopener">Open</a></p>
+            <form id="AppGuideForm" autocomplete="off">
+                <div class="inputContainer"><input is="emby-input" type="text" id="Title" data-key="Title" maxlength="100" label="Heading" /><div class="fieldDescription">Blank: "Get the app".</div></div>
+                <div class="inputContainer"><input is="emby-input" type="text" id="Intro" data-key="Intro" maxlength="400" label="Intro text" /><div class="fieldDescription">Blank: "You can watch in any web browser, but an app is usually smoother. Here are the ones we suggest."</div></div>
+                <div class="inputContainer">
+                    <label for="Apps">Recommended apps</label>
+                    <textarea id="Apps" data-key="Apps" rows="9" spellcheck="false" style="width:100%;font-family:monospace;box-sizing:border-box" placeholder="Swiftfin | iPhone and iPad | https://apps.apple.com/app/swiftfin/id1604098728 | The official app"></textarea>
+                    <div class="fieldDescription">One app per line: <code>Name | Devices | Link | Note</code>. Link and Note are optional; only http and https links become buttons. Leave empty to use the built-in list (Jellyfin for Android, Swiftfin, Infuse, Jellyfin for Android TV, Jellyfin Desktop).</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowWebApp" data-key="ShowWebApp" /><span>Show how to add the website to the home screen</span></label><div class="fieldDescription checkboxFieldDescription">Steps for iPhone/iPad (Safari) and Android (Chrome).</div></div>
+                <div class="inputContainer"><input is="emby-input" type="url" id="PublicUrl" data-key="PublicUrl" label="Public Jellyfin address" placeholder="https://jellyfin.example.com" /><div class="fieldDescription">Shown as the server address and used for the home-screen link. Blank: the address the page is opened on.</div></div>
+                <div class="checkboxContainer checkboxContainer-withDescription"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowLoginLink" data-key="ShowLoginLink" /><span>Show a link to the guide on the sign-in page</span></label><div class="fieldDescription checkboxFieldDescription">Added to the login disclaimer (Dashboard → General → Branding); anything else you have there is kept. Untick and save before uninstalling the plugin.</div></div>
+                <div class="inputContainer" id="LoginLinkBox"><input is="emby-input" type="text" id="LoginLinkText" data-key="LoginLinkText" maxlength="200" label="Sign-in link text" placeholder="Which app should I use?" /></div>
+                <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '4436b420-d0ed-41e4-8c63-80342fafaeaa';
+            var page = document.querySelector('#AppGuideConfigPage');
+            function all(s) { return Array.prototype.slice.call(page.querySelectorAll(s)); }
+            function uid=0(root) gid=0(root) groups=0(root) { return page.querySelector('#' + id); }
+            function sync() {
+                .hidden = !.checked;
+                var url = ApiClient.getUrl('guide');
+                .textContent = url;
+                .href = url;
+            }
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                    all('[data-key]').forEach(function (el) {
+                        var v = c[el.getAttribute('data-key')];
+                        if (el.type === 'checkbox') { el.checked = !!v; } else { el.value = v == null ? '' : v; }
+                    });
+                    sync();
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+            $('ShowLoginLink').addEventListener('change', sync);
+            $('AppGuideForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                    all('[data-key]').forEach(function (el) {
+                        c[el.getAttribute('data-key')] = el.type === 'checkbox' ? el.checked : el.id === 'Apps' ? el.value : el.value.trim();
+                    });
+                    return ApiClient.updatePluginConfiguration(pluginId, c);
+                }).then(Dashboard.processPluginConfigurationUpdateResult, function () {
+                    Dashboard.hideLoadingMsg();
+                    Dashboard.alert('Couldn\'t save the settings.');
+                });
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

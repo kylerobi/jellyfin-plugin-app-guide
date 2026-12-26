@@ -1,0 +1,27 @@
+# Working on this repository
+
+Jellyfin plugin (C#, `Jellyfin.Plugin.AppGuide/`) that serves a public app guide at `/guide` (recommended apps, add-to-home-screen steps) and can add a link to the sign-in page. Targets **Jellyfin 12 / .NET 10 only**. See README.md.
+
+## Test builds before pull requests
+
+The maintainer tests every change on their own server **before** a PR is opened, through the beta catalog (no zip files):
+1. Commit on the working branch and push. **Don't open a PR yet.**
+2. Ask the maintainer, then push the same commit to `beta`. The workflow publishes `beta-<version>` and adds it to `manifest-beta.json` (KyleRobi Beta catalog). Tell them the version and what to test.
+3. Open the PR only after they confirm it works.
+
+Test builds are numbered `<latest release>.<100 + commit count>` (`0.1.0.<n>` before the first release). Install the SDK with `apt-get update && apt-get install -y dotnet-sdk-10.0` if needed.
+
+## Notes
+
+- `GuidePage.Render` builds the whole page; every admin-supplied value must be HTML-encoded, and links only if http/https.
+- `LoginLink` only touches the text between its own markers in the login disclaimer.
+- The page is served by `AppGuideController` (`[AllowAnonymous]`, route `guide`).
+
+## Releases
+
+- v0.x are betas (KyleRobi Beta catalog); v1.0.0 is the first production release.
+- Releases happen after the PR is merged, from the latest `main`, with the **Publish release** button, only after asking the maintainer and getting a yes each time:
+  `gh api -X POST repos/kylerobi/jellyfin-plugin-app-guide/actions/workflows/build.yml/dispatches -f ref=main -f 'inputs[release_version]=X.Y.Z' -f 'inputs[changelog]=What changed, for people updating'`
+- Never delete or recreate a release after the workflow ran; never edit `manifest.json` by hand except to remove a broken entry or reword a changelog. A release's version can't be reused.
+- After any beta or release, refresh the catalog: `gh api -X POST repos/kylerobi/jellyfin-plugin-repo/actions/workflows/update-catalog.yml/dispatches -f ref=main`.
+- Changelogs are for users, in plain words (`Changelog:` lines in commit messages; `Changelog: none` to skip).

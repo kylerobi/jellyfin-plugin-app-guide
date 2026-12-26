@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "4436b420-d0ed-41e4-8c63-80342fafaeaa",
+    "name": "Jellyfin App Guide",
+    "description": "A public page for your users with the Jellyfin apps you recommend and step-by-step instructions for adding your Jellyfin website to a phone or tablet's home screen. Edit the app list from the dashboard; an optional link can be added to the sign-in page.",
+    "overview": "A page recommending Jellyfin apps, with add-to-home-screen steps.",
+    "owner": "kylerobi",
+    "category": "General",
+    "versions": []
+  }
+]
