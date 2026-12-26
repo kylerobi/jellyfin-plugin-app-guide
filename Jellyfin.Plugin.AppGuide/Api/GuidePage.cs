@@ -63,7 +63,7 @@ internal static class GuidePage
         .ico{width:1.25em;height:1.25em;vertical-align:-.25em;color:var(--fg)}
         .add{margin-bottom:1.6rem}.add .btn{display:block;width:100%;margin:0;padding:.8rem 1.35rem}.add p{margin:.7rem 0 0;text-align:center;font-size:.95rem;color:var(--dim)}
         dialog{width:min(26rem,calc(100% - 2rem));padding:1.6rem 1.4rem;border:1px solid var(--line);border-radius:var(--radius);background:#1c1c1c;color:var(--fg)}
-        dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{margin:0 0 .4rem}dialog>p{margin:0 0 1.4rem;color:var(--dim)}dialog .btn{display:block;width:100%}
+        dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{margin:0 0 .4rem;outline:0}dialog .steps{margin-bottom:.6rem}dialog>p{margin:0 0 1.4rem;color:var(--dim)}dialog .btn{display:block;width:100%}
         .foot{margin-top:1.6rem;text-align:center;font-size:.95rem}
         [hidden]{display:none!important}
         a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
@@ -98,6 +98,9 @@ internal static class GuidePage
           }
         })();
         """;
+
+    // Safari's page menu button: a small page above two lines.
+    private const string MenuIcon = "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x='4' y='4' width='11' height='7' rx='1.5'/><path d='M4 15.5h16M4 20h11'/></svg>";
 
     private const string ShareIcon = "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d='M12 15V3M8 6.5L12 3l4 3.5M8 10H6v11h12V10h-2'/></svg>";
 
@@ -237,8 +240,7 @@ internal static class GuidePage
         return AddButton(d) + (d.Key == "iphone"
             ? Steps(
                 Step("Open " + server + " in Safari", "Use Safari for this, even if you normally use another browser.", open),
-                Step("Tap Share " + ShareIcon, "If you don't see it, tap the <b>•••</b> button next to the address first."),
-                Step("Tap Add to Home Screen", "You may need to scroll down. If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>."),
+                SafariTaps,
                 signIn)
             : Steps(
                 Step("Open " + server + " in Chrome", "Other browsers work too, but their menus look a little different.", open),
@@ -247,20 +249,25 @@ internal static class GuidePage
                 signIn));
     }
 
+    // Where Share is depends on the iOS version and on Safari's tab layout, which a website can't see, so this covers each.
+    private static readonly string SafariTaps =
+        Step("Tap the menu button " + MenuIcon, "It's at the left end of the address bar. On some iPhones it's <b>•••</b> on the right instead. If you already see " + ShareIcon + ", skip this step.")
+        + Step("Tap Share " + ShareIcon, "It's in the menu that opens.")
+        + Step("Tap Add to Home Screen", "If you don't see it, tap <b>View More</b> or scroll down. Leave <b>Open as Web App</b> on, then tap <b>Add</b>.");
+
     // Hidden until the script finds it works here: the visitor's own phone, at the address the app should open.
-    // Android can install from the button. iPhones don't let a website do that, so there it shows the two taps left.
+    // Android can install from the button. iPhones don't let a website do that, so there it shows the taps left.
     private static string AddButton(Device d)
     {
         var iphone = d.Key == "iphone";
         var taps = iphone
             ? Steps(
-                Step("Tap Share " + ShareIcon, "If you don't see it, tap the <b>•••</b> button next to the address first."),
-                Step("Tap Add to Home Screen", "You may need to scroll down or tap <b>View More</b>. Leave <b>Open as Web App</b> on, then tap <b>Add</b>."))
+                SafariTaps)
             : Steps(
                 Step("Tap the ⋮ menu", "It's in the top corner of the screen."),
                 Step("Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm."));
         return "<div class=\"add\" id=\"add-" + d.Key + "\" hidden><button type=\"button\" class=\"btn\">Add to home screen</button><p>Or follow the steps yourself:</p></div>"
-            + "<dialog id=\"sheet-" + d.Key + "\" aria-labelledby=\"sheet-" + d.Key + "-h\"><h2 id=\"sheet-" + d.Key + "-h\">Two taps to go</h2><p>"
+            + "<dialog id=\"sheet-" + d.Key + "\" aria-labelledby=\"sheet-" + d.Key + "-h\"><h2 id=\"sheet-" + d.Key + "-h\" tabindex=\"-1\" autofocus>Almost there</h2><p>"
             + (iphone ? "Your iPhone or iPad needs you to finish this part." : "Your browser needs you to finish this part.") + "</p>" + taps
             + (iphone ? string.Empty : "<button type=\"button\" class=\"btn\" data-now hidden>Install now</button>")
             + "<button type=\"button\" class=\"btn quiet\" data-close>Close</button></dialog>";
