@@ -1,5 +1,6 @@
 using Jellyfin.Plugin.AppGuide.Configuration;
 using MediaBrowser.Common.Configuration;
+using MediaBrowser.Common.Net;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Model.Plugins;
@@ -26,6 +27,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         : base(applicationPaths, xmlSerializer)
     {
         _serverConfig = serverConfig;
+        WebClientPath = applicationPaths.WebPath;
         _logger = logger;
         Instance = this;
     }
@@ -34,18 +36,35 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override string Name => "Jellyfin App Guide";
 
-    public override string Description => "A public page with the Jellyfin apps you recommend and how to add your website to a phone or tablet's home screen.";
+    public override string Description => "Shows your users how to watch on their phone, TV or computer.";
 
     public override Guid Id => Guid.Parse(PluginGuid);
 
+    /// <summary>Gets a value indicating whether this server accepts Quick Connect.</summary>
+    internal bool QuickConnectOn => _serverConfig.Configuration.QuickConnectAvailable;
+
+    /// <summary>Gets the folder with Jellyfin's web client.</summary>
+    internal string? WebClientPath { get; }
+
+    /// <summary>Gets the server name from Dashboard → General, or "Jellyfin" when none is set.</summary>
+    internal string ServerName => _serverConfig.Configuration.ServerName is { } name && !string.IsNullOrWhiteSpace(name) ? name.Trim() : "Jellyfin";
+
     public override void UpdateConfiguration(BasePluginConfiguration configuration)
     {
+        var before = Configuration;
         base.UpdateConfiguration(configuration);
-        ApplyLoginLink();
+        ApplyLinks(before);
     }
 
-    /// <summary>Adds, updates or removes the guide link in Jellyfin's login disclaimer to match the settings.</summary>
-    internal void ApplyLoginLink() => LoginLink.Apply(_serverConfig, Configuration, _logger);
+    /// <summary>
+    /// Adds, updates or removes the guide links on the sign-in page and in other plugins to match the settings.
+    /// </summary>
+    /// <param name="before">The settings until now, or null when nothing was changed (at startup).</param>
+    internal void ApplyLinks(PluginConfiguration? before)
+    {
+        LoginLink.Apply(_serverConfig, Configuration, _logger);
+        OtherPlugins.Apply(before, Configuration, _serverConfig.GetNetworkConfiguration().BaseUrl, _logger);
+    }
 
     public IEnumerable<PluginPageInfo> GetPages()
     {

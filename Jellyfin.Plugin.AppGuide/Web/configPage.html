@@ -5,61 +5,296 @@
 <div id="AppGuideConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
     <div data-role="content">
         <div class="content-primary">
-            <h2>Jellyfin App Guide</h2>
-            <p>A public page for your users with the apps you recommend and how to add your site to a phone or tablet's home screen. Anyone with the link can read it, so only put in what you'd tell any visitor.</p>
-            <p>Page address: <code id="GuideUrl"></code> <a is="emby-linkbutton" class="raised" id="OpenGuide" href="#" target="_blank" rel="noopener">Open</a></p>
-            <form id="AppGuideForm" autocomplete="off">
-                <div class="inputContainer"><input is="emby-input" type="text" id="Title" data-key="Title" maxlength="100" label="Heading" /><div class="fieldDescription">Blank: "Get the app".</div></div>
-                <div class="inputContainer"><input is="emby-input" type="text" id="Intro" data-key="Intro" maxlength="400" label="Intro text" /><div class="fieldDescription">Blank: "You can watch in any web browser, but an app is usually smoother. Here are the ones we suggest."</div></div>
-                <div class="inputContainer">
-                    <label for="Apps">Recommended apps</label>
-                    <textarea id="Apps" data-key="Apps" rows="9" spellcheck="false" style="width:100%;font-family:monospace;box-sizing:border-box" placeholder="Swiftfin | iPhone and iPad | https://apps.apple.com/app/swiftfin/id1604098728 | The official app"></textarea>
-                    <div class="fieldDescription">One app per line: <code>Name | Devices | Link | Note</code>. Link and Note are optional; only http and https links become buttons. Leave empty to use the built-in list (Jellyfin for Android, Swiftfin, Infuse, Jellyfin for Android TV, Jellyfin Desktop).</div>
+            <style>
+                #AppGuideConfigPage form { max-width: 50em; }
+                #AppGuideConfigPage .ag-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6em 1em; margin: 0 0 1.6em; }
+                #AppGuideConfigPage .ag-top h2 { margin: 0; }
+                #AppGuideConfigPage .ag-top a.ag-url, #AppGuideConfigPage a.ag-link { color: #00a4dc; word-break: break-all; }
+                #AppGuideConfigPage .ag-top button, #AppGuideConfigPage .ag-row button { margin: 0; }
+                #AppGuideConfigPage h3 { margin: 1.6em 0 .6em; font-size: 1.1em; font-weight: 600; }
+                #AppGuideConfigPage .inputContainer { margin: 0 0 1em; }
+                #AppGuideConfigPage .checkboxContainer { margin: 0 0 .9em; }
+                #AppGuideConfigPage [data-place] { margin: 0 0 1em; }
+                #AppGuideConfigPage [data-place] .checkboxContainer { margin: 0; }
+                #AppGuideConfigPage [data-place] .fieldDescription { margin: .1em 0 0 2.6em; }
+                #AppGuideConfigPage .ag-na .checkboxContainer { opacity: .5; }
+                #AppGuideConfigPage .ag-app { margin: 0 0 .5em; border: 1px solid rgba(128,128,128,.2); border-radius: 8px; background: rgba(128,128,128,.09); }
+                #AppGuideConfigPage .ag-head { display: flex; align-items: center; gap: .2em; padding: .35em .4em .35em 1em; }
+                #AppGuideConfigPage .ag-name { flex: 1; min-width: 0; padding: .45em 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+                #AppGuideConfigPage .ag-name b { font-weight: 600; }
+                #AppGuideConfigPage .ag-name span { opacity: .7; font-size: .9em; margin-left: .6em; }
+                #AppGuideConfigPage .ag-icon { flex: none; width: 2.3em; height: 2.3em; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 50%; color: inherit; font: inherit; opacity: .75; cursor: pointer; }
+                #AppGuideConfigPage .ag-icon:hover, #AppGuideConfigPage .ag-icon:focus-visible { opacity: 1; background: rgba(128,128,128,.25); }
+                #AppGuideConfigPage .ag-icon:disabled { opacity: .2; cursor: default; background: none; }
+                #AppGuideConfigPage .ag-icon .material-icons { font-size: 1.35em; }
+                #AppGuideConfigPage .ag-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr)); gap: .8em 1em; padding: .4em 1em 1em; }
+                #AppGuideConfigPage .ag-edit label { display: block; font-size: .9em; }
+                #AppGuideConfigPage .ag-edit input, #AppGuideConfigPage textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .3em; padding: .55em .6em; background: #292929; color: inherit; border: 1px solid rgba(255,255,255,.16); border-radius: 4px; font: inherit; }
+                #AppGuideConfigPage textarea.ag-code { font-family: monospace; font-size: .92em; }
+                #AppGuideConfigPage .ag-row { display: flex; flex-wrap: wrap; gap: .6em; margin: .8em 0 0; }
+                #AppGuideConfigPage .ag-lead { margin: -.2em 0 .9em; opacity: .75; }
+                #AppGuideConfigPage .ag-off .ag-name { opacity: .5; }
+                #AppGuideConfigPage .ag-one { padding: .2em 1em .6em; }
+                #AppGuideConfigPage .ag-one + .ag-one { border-top: 1px solid rgba(128,128,128,.2); }
+                #AppGuideConfigPage .ag-onehead { display: flex; align-items: center; justify-content: space-between; min-height: 2.6em; font-size: .9em; font-weight: 600; }
+                #AppGuideConfigPage .ag-one .ag-edit { padding: 0; }
+                #AppGuideConfigPage .ag-one .ag-wide { grid-column: 1 / -1; }
+                #AppGuideConfigPage .ag-add { margin: 0 1em 1em; padding: 0; background: none; border: 0; color: #00a4dc; font: inherit; cursor: pointer; }
+                #AppGuideConfigPage details { margin: 1.4em 0; }
+                #AppGuideConfigPage summary { cursor: pointer; font-weight: 600; }
+                #AppGuideConfigPage details[open] summary { margin-bottom: 1em; }
+                #AppGuideConfigPage .ag-msg { margin: .8em 0 0; min-height: 1.4em; }
+                #AppGuideConfigPage .ag-err { color: #ff6b6b; }
+                #AppGuideConfigPage .ag-ok { color: #52b54b; }
+                #AppGuideConfigPage [hidden] { display: none !important; }
+            </style>
+
+            <form id="AppGuideForm" autocomplete="off" novalidate>
+                <div class="ag-top">
+                    <div>
+                        <h2>Jellyfin App Guide</h2>
+                        <a class="ag-url" id="GuideUrl" href="#" target="_blank" rel="noopener"></a>
+                    </div>
+                    <button is="emby-button" type="button" class="raised emby-button" id="OpenBtn"><span>Save and open guide</span></button>
                 </div>
-                <div class="checkboxContainer checkboxContainer-withDescription"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowWebApp" data-key="ShowWebApp" /><span>Show how to add the website to the home screen</span></label><div class="fieldDescription checkboxFieldDescription">Steps for iPhone/iPad (Safari) and Android (Chrome).</div></div>
-                <div class="inputContainer"><input is="emby-input" type="url" id="PublicUrl" data-key="PublicUrl" label="Public Jellyfin address" placeholder="https://jellyfin.example.com" /><div class="fieldDescription">Shown as the server address and used for the home-screen link. Blank: the address the page is opened on.</div></div>
-                <div class="checkboxContainer checkboxContainer-withDescription"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowLoginLink" data-key="ShowLoginLink" /><span>Show a link to the guide on the sign-in page</span></label><div class="fieldDescription checkboxFieldDescription">Added to the login disclaimer (Dashboard → General → Branding); anything else you have there is kept. Untick and save before uninstalling the plugin.</div></div>
-                <div class="inputContainer" id="LoginLinkBox"><input is="emby-input" type="text" id="LoginLinkText" data-key="LoginLinkText" maxlength="200" label="Sign-in link text" placeholder="Which app should I use?" /></div>
-                <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+
+                <div class="inputContainer"><input is="emby-input" type="text" id="GuideTitle" maxlength="100" label="Heading" /></div>
+                <div class="inputContainer"><label for="GuideIntro">Text under the heading</label><textarea id="GuideIntro" rows="2" maxlength="400"></textarea></div>
+
+                <h3>Apps you recommend</h3>
+                <p class="ag-lead">Every device already has an app, and the guide writes the steps for you. Click a device to change its app.</p>
+                <div id="Devices"></div>
+                <div class="ag-row">
+                    <button is="emby-button" type="button" class="raised emby-button" id="ResetApps"><span>Restore default apps</span></button>
+                </div>
+
+                <h3>Options</h3>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ShowWebApp" /><span>Show how to add the website to a phone or tablet's home screen</span></label>
+
+                <h3>Where people find the guide</h3>
+                <p class="ag-lead">Tick a place to add a link there. Untick it to take the link out again.</p>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ShowLoginLink" /><span>Sign-in page</span></label>
+                <div class="inputContainer" id="LoginLinkBox"><input is="emby-input" type="text" id="LoginLinkText" maxlength="200" label="Link text" /></div>
+                <div data-place="SidebarLink" data-plugin="Custom Menu Links"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="SidebarLink" /><span>Sidebar menu</span></label><div class="fieldDescription"></div></div>
+                <div data-place="ApprovalEmailLink" data-plugin="Account Requests"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="ApprovalEmailLink" /><span>Email when an account is approved</span></label><div class="fieldDescription"></div></div>
+                <div data-place="WelcomeGuideLink" data-plugin="Account Requests"><label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="WelcomeGuideLink" /><span>Welcome guide for new accounts</span></label><div class="fieldDescription"></div></div>
+                <p class="ag-lead" id="InviteNote" hidden>People who join with an invite can get the guide too. Choose how in <a class="ag-link" id="InviteNoteLink">Wizarr Invites</a>, on its Sign-in and setup tab.</p>
+
+                <details>
+                    <summary>Custom CSS and server address</summary>
+                    <div class="inputContainer">
+                        <label for="CustomCss">Custom CSS</label>
+                        <textarea class="ag-code" id="CustomCss" rows="12" spellcheck="false"></textarea>
+                        <div class="fieldDescription">Changes the look of the guide page. Visitors can read it, so keep it free of anything private.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="PublicUrl" label="Server address shown in the guide" />
+                        <div class="fieldDescription">Leave empty to show the address the visitor used.</div>
+                    </div>
+                </details>
+
+                <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
+                <div class="ag-msg" id="Msg" role="status"></div>
             </form>
         </div>
     </div>
+
     <script type="text/javascript">
         (function () {
             var pluginId = '4436b420-d0ed-41e4-8c63-80342fafaeaa';
             var page = document.querySelector('#AppGuideConfigPage');
-            function all(s) { return Array.prototype.slice.call(page.querySelectorAll(s)); }
-            function uid=0(root) gid=0(root) groups=0(root) { return page.querySelector('#' + id); }
-            function sync() {
-                .hidden = !.checked;
-                var url = ApiClient.getUrl('guide');
-                .textContent = url;
-                .href = url;
+            var checks = ['ShowWebApp', 'ShowLoginLink', 'SidebarLink', 'ApprovalEmailLink', 'WelcomeGuideLink'];
+            var fields = [['Name', 'App name'], ['Url', 'Store link'], ['Note', 'Note']];
+            var defaults = null;
+            var devices = [];
+            var openKey = '';
+
+            function $(id) { return page.querySelector('#' + id); }
+            function copyApps(list) { return (list || []).map(function (a) { return { Name: a.Name || '', Url: a.Url || '', Note: a.Note || '' }; }); }
+            function copyDevice(d) { return { Key: d.Key, Hidden: !!d.Hidden, Apps: copyApps(d.Apps) }; }
+            function say(text, kind) { $('Msg').textContent = text; $('Msg').className = 'ag-msg' + (kind ? ' ag-' + kind : ''); }
+            function make(tag, cls, text) {
+                var el = document.createElement(tag);
+                if (cls) { el.className = cls; }
+                if (text) { el.textContent = text; }
+                return el;
             }
-            page.addEventListener('pageshow', function () {
-                Dashboard.showLoadingMsg();
-                ApiClient.getPluginConfiguration(pluginId).then(function (c) {
-                    all('[data-key]').forEach(function (el) {
-                        var v = c[el.getAttribute('data-key')];
-                        if (el.type === 'checkbox') { el.checked = !!v; } else { el.value = v == null ? '' : v; }
-                    });
-                    sync();
-                    Dashboard.hideLoadingMsg();
+
+            function iconButton(icon, label, disabled, onClick) {
+                var b = make('button', 'ag-icon');
+                b.type = 'button';
+                b.title = label;
+                b.setAttribute('aria-label', label);
+                b.disabled = disabled;
+                var i = make('span', 'material-icons ' + icon);
+                i.setAttribute('aria-hidden', 'true');
+                b.appendChild(i);
+                b.addEventListener('click', onClick);
+                return b;
+            }
+
+            // On computers, and on phones with the home screen steps on, the guide recommends the website above the apps.
+            function websiteFirst(d) {
+                return d.Key === 'computer' || ((d.Key === 'iphone' || d.Key === 'android') && $('ShowWebApp').checked);
+            }
+
+            // One line per device; clicking it opens its apps.
+            function draw() {
+                var box = $('Devices');
+                box.textContent = '';
+                devices.forEach(function (d, n) {
+                    var isOpen = openKey === d.Key;
+                    var card = make('div', 'ag-app' + (d.Hidden ? ' ag-off' : ''));
+                    var head = make('div', 'ag-head');
+                    var name = make('button', 'ag-name');
+                    name.type = 'button';
+                    name.setAttribute('aria-expanded', String(isOpen));
+                    name.appendChild(make('b', '', defaults.Devices[n].Name));
+                    var summary = make('span');
+                    function summarise() {
+                        var names = d.Apps.map(function (a) { return a.Name; }).filter(Boolean).join(', ');
+                        summary.textContent = d.Hidden ? 'Not in the guide' : names || 'No app';
+                    }
+                    summarise();
+                    name.appendChild(summary);
+                    function toggle() { openKey = isOpen ? '' : d.Key; draw(); }
+                    name.addEventListener('click', toggle);
+                    head.appendChild(name);
+                    head.appendChild(iconButton('edit', 'Edit', false, toggle));
+                    head.appendChild(iconButton(d.Hidden ? 'visibility_off' : 'visibility', d.Hidden ? 'Show in the guide' : 'Hide from the guide', false, function () { d.Hidden = !d.Hidden; draw(); }));
+                    card.appendChild(head);
+                    if (isOpen) {
+                        d.Apps.forEach(function (app, i) {
+                            var one = make('div', 'ag-one');
+                            var oneHead = make('div', 'ag-onehead');
+                            oneHead.appendChild(make('span', '', i > 0 ? 'Another option' : websiteFirst(d) ? 'First app, after the website' : 'Recommended'));
+                            var icons = make('div');
+                            if (i > 0) { icons.appendChild(iconButton('arrow_upward', 'Move up', false, function () { d.Apps.splice(i - 1, 0, d.Apps.splice(i, 1)[0]); draw(); })); }
+                            icons.appendChild(iconButton('delete', 'Remove app', false, function () { d.Apps.splice(i, 1); draw(); }));
+                            oneHead.appendChild(icons);
+                            one.appendChild(oneHead);
+                            var edit = make('div', 'ag-edit');
+                            fields.forEach(function (f) {
+                                var label = make('label', f[0] === 'Note' ? 'ag-wide' : '', f[1]);
+                                var input = make('input');
+                                input.type = 'text';
+                                input.value = app[f[0]];
+                                input.setAttribute('data-field', f[0]);
+                                input.addEventListener('input', function () { app[f[0]] = input.value; summarise(); });
+                                label.appendChild(input);
+                                edit.appendChild(label);
+                            });
+                            one.appendChild(edit);
+                            card.appendChild(one);
+                        });
+                        var add = make('button', 'ag-add', d.Apps.length ? 'Add another app' : 'Add an app');
+                        add.type = 'button';
+                        add.addEventListener('click', function () {
+                            d.Apps.push({ Name: '', Url: '', Note: '' });
+                            draw();
+                            var names = page.querySelectorAll('[data-field="Name"]');
+                            names[names.length - 1].focus();
+                        });
+                        card.appendChild(add);
+                    }
+                    box.appendChild(card);
                 });
-            });
-            $('ShowLoginLink').addEventListener('change', sync);
+            }
+
+            function syncLink() { $('LoginLinkBox').hidden = !$('ShowLoginLink').checked; }
+
+            // Says which plugin adds each link, and switches off the places whose plugin isn't here.
+            function showPlaces(states) {
+                $('InviteNote').hidden = states.InviteSteps !== 'ready';
+                $('InviteNoteLink').href = '#/configurationpage?name=' + encodeURIComponent('Wizarr Invites');
+                page.querySelectorAll('[data-place]').forEach(function (el) {
+                    var state = states[el.getAttribute('data-place')];
+                    var plugin = el.getAttribute('data-plugin');
+                    el.querySelector('input').disabled = state !== 'ready';
+                    el.classList.toggle('ag-na', state !== 'ready');
+                    el.querySelector('.fieldDescription').textContent = state === 'ready' ? 'Uses the ' + plugin + ' plugin.'
+                        : state === 'old' ? 'Update the ' + plugin + ' plugin to use this.' : 'Needs the ' + plugin + ' plugin.';
+                });
+            }
+
+            function fill(c) {
+                $('GuideTitle').value = c.Title || defaults.Title;
+                $('GuideIntro').value = c.Intro || defaults.Intro;
+                $('LoginLinkText').value = c.LoginLinkText || defaults.LoginLinkText;
+                $('PublicUrl').value = c.PublicUrl || '';
+                $('CustomCss').value = c.CustomCss || '';
+                checks.forEach(function (id) { $(id).checked = !!c[id]; });
+                devices = defaults.Devices.map(function (d) {
+                    var own = (c.Devices || []).filter(function (x) { return x.Key === d.Key; })[0];
+                    return copyDevice(own || d);
+                });
+                draw();
+                syncLink();
+            }
+
+            function link(value) {
+                value = value.trim();
+                return !value || /^https?:\/\//i.test(value) ? value : 'https://' + value.replace(/^\/+/, '');
+            }
+
+            function save() {
+                devices.forEach(function (d) {
+                    d.Apps = d.Apps.map(function (a) {
+                        return { Name: a.Name.trim(), Url: link(a.Url), Note: a.Note.trim() };
+                    }).filter(function (a) { return a.Name; });
+                });
+                return ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                    // Text left as it came is saved empty, so it keeps following the built-in text.
+                    function own(id, key) { var v = $(id).value.trim(); return v === defaults[key] ? '' : v; }
+                    c.Title = own('GuideTitle', 'Title');
+                    c.Intro = own('GuideIntro', 'Intro');
+                    c.LoginLinkText = own('LoginLinkText', 'LoginLinkText');
+                    c.PublicUrl = link($('PublicUrl').value);
+                    c.CustomCss = $('CustomCss').value;
+                    checks.forEach(function (id) { c[id] = $(id).checked; });
+                    c.Devices = devices.filter(function (d, n) { return JSON.stringify(d) !== JSON.stringify(copyDevice(defaults.Devices[n])); });
+                    return ApiClient.updatePluginConfiguration(pluginId, c).then(function () { fill(c); });
+                });
+            }
+
+            $('ShowLoginLink').addEventListener('change', syncLink);
+            $('ShowWebApp').addEventListener('change', draw);
+            $('ResetApps').addEventListener('click', function () { devices = defaults.Devices.map(copyDevice); openKey = ''; draw(); });
+
             $('AppGuideForm').addEventListener('submit', function (e) {
                 e.preventDefault();
-                Dashboard.showLoadingMsg();
-                ApiClient.getPluginConfiguration(pluginId).then(function (c) {
-                    all('[data-key]').forEach(function (el) {
-                        c[el.getAttribute('data-key')] = el.type === 'checkbox' ? el.checked : el.id === 'Apps' ? el.value : el.value.trim();
-                    });
-                    return ApiClient.updatePluginConfiguration(pluginId, c);
-                }).then(Dashboard.processPluginConfigurationUpdateResult, function () {
-                    Dashboard.hideLoadingMsg();
-                    Dashboard.alert('Couldn\'t save the settings.');
+                say('Saving…');
+                save().then(function () { say('Saved.', 'ok'); }, function () { say('Couldn\'t save the settings.', 'err'); });
+            });
+
+            $('OpenBtn').addEventListener('click', function () {
+                // Opened before saving, while the click still counts, so the browser doesn't block the tab.
+                var win = window.open('', '_blank');
+                save().then(function () {
+                    say('Saved.', 'ok');
+                    if (win) { win.opener = null; win.location.href = $('GuideUrl').href; }
+                }, function () {
+                    if (win) { win.close(); }
+                    say('Couldn\'t save the settings.', 'err');
                 });
+            });
+
+            page.addEventListener('pageshow', function () {
+                var url = ApiClient.getUrl('guide');
+                $('GuideUrl').href = url;
+                $('GuideUrl').textContent = url;
+                Dashboard.showLoadingMsg();
+                Promise.all([
+                    ApiClient.getJSON(ApiClient.getUrl('guide/defaults')),
+                    ApiClient.getPluginConfiguration(pluginId),
+                    ApiClient.getJSON(ApiClient.getUrl('guide/places'))
+                ]).then(function (r) {
+                    defaults = r[0];
+                    showPlaces(r[2]);
+                    fill(r[1]);
+                }).catch(function () {
+                    say('Couldn\'t load the settings. Reload the page to try again.', 'err');
+                }).then(function () { Dashboard.hideLoadingMsg(); });
             });
         })();
     </script>
