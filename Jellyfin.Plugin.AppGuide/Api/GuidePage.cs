@@ -149,15 +149,38 @@ internal static class GuidePage
             return;
         }
 
+        // On a phone the website comes first: it needs no app store and no address to type.
+        if (d.Kind == DeviceKind.Phone && webApp)
+        {
+            sb.Append("<h2 style=\"margin-bottom:.35rem\">Add Jellyfin to your home screen</h2>")
+              .Append("<p>The quickest way to start, with nothing to install. You get a Jellyfin icon that opens full screen, just like an app.</p><ol class=\"steps\" style=\"margin-top:1.4rem\">");
+            if (d.Key == "iphone")
+            {
+                Step(sb, "Open Jellyfin in Safari", "Use Safari for this, even if you normally use another browser.", Button(web, "Open Jellyfin"));
+                Step(sb, "Tap Share " + ShareIcon, "If you don't see it, tap the <b>•••</b> button next to the address first.");
+                Step(sb, "Tap Add to Home Screen", "You may need to scroll down. If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>.");
+            }
+            else
+            {
+                Step(sb, "Open Jellyfin in Chrome", "Other browsers work too, but their menus look a little different.", Button(web, "Open Jellyfin"));
+                Step(sb, "Tap the ⋮ menu", "It's in the top corner of the screen.");
+                Step(sb, "Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm.");
+            }
+
+            Step(sb, "Sign in and start watching", "Open Jellyfin from your home screen and use the username and password you were given for this server.");
+            sb.Append("</ol>");
+        }
+
         if (apps.Count > 0)
         {
             var app = apps[0];
             var name = "<b>" + E(app.Name) + "</b>";
-            sb.Append("<h2>Watch on your ").Append(E(d.Noun)).Append("</h2><ol class=\"steps\">");
+            var second = d.Kind == DeviceKind.Phone && webApp;
+            sb.Append(second ? "<div class=\"extra\"><h2 style=\"margin-bottom:1.4rem\">Or use an app</h2>" : "<h2>Watch on your " + E(d.Noun) + "</h2>").Append("<ol class=\"steps\">");
             var note = string.IsNullOrWhiteSpace(app.Note) ? string.Empty : " " + E(app.Note);
             if (d.Kind == DeviceKind.Phone)
             {
-                Step(sb, "Install " + E(app.Name), "Get " + name + " from the " + E(d.Store) + "." + note, IsWebLink(app.Url) ? Button(app.Url, "Get " + app.Name) : string.Empty);
+                Step(sb, "Install " + E(app.Name), "Get " + name + " from the " + E(d.Store) + "." + note, IsWebLink(app.Url) ? Button(app.Url, "Get " + app.Name, second) : string.Empty);
             }
             else
             {
@@ -169,28 +192,7 @@ internal static class GuidePage
                 ? "<p class=\"tip\"><b>Skip typing with the remote.</b> If the app offers Quick Connect, choose it and your TV shows a code. Then open <a href=\"" + E(web) + "#/quickconnect\">Quick Connect</a> on your phone, sign in, and enter the code.</p>"
                 : string.Empty;
             Step(sb, "Sign in and start watching", "Use the username and password you were given for this server.", tip);
-            sb.Append("</ol>");
-        }
-
-        if (d.Kind == DeviceKind.Phone && webApp)
-        {
-            var alone = apps.Count == 0;
-            sb.Append(alone ? "<div>" : "<div class=\"extra\">").Append("<h2>").Append(alone ? "Add Jellyfin to your home screen" : "Or add the website to your home screen").Append("</h2>")
-              .Append("<p>Nothing to install. You get a Jellyfin icon that opens full screen, just like an app.</p><ol class=\"steps\" style=\"margin-top:1.4rem\">");
-            if (d.Key == "iphone")
-            {
-                Step(sb, "Open Jellyfin in Safari", "Use Safari for this, even if you normally use another browser.", Button(web, "Open Jellyfin", !alone));
-                Step(sb, "Tap Share " + ShareIcon, "If you don't see it, tap the <b>•••</b> button next to the address first.");
-                Step(sb, "Tap Add to Home Screen", "You may need to scroll down. If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>.");
-            }
-            else
-            {
-                Step(sb, "Open Jellyfin in Chrome", "Other browsers work too, but their menus look a little different.", Button(web, "Open Jellyfin", !alone));
-                Step(sb, "Tap the ⋮ menu", "It's in the top corner of the screen.");
-                Step(sb, "Tap Add to Home screen", "On some phones it's called <b>Install app</b>. Tap <b>Install</b> or <b>Add</b> to confirm.");
-            }
-
-            sb.Append("</ol></div>");
+            sb.Append(second ? "</ol></div>" : "</ol>");
         }
 
         Others(sb, apps.Skip(1).ToList(), "Another good option", "It connects to the same address with the same username and password.");
