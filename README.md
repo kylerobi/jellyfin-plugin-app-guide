@@ -91,6 +91,20 @@ Send someone straight to their steps, for example `https://your-jellyfin/guide?d
 - **Base URL:** if your Jellyfin uses one, such as `/jellyfin`, the guide is at `/jellyfin/guide`.
 - **App stores change.** The built-in links and steps are updated with the plugin. A device you've edited keeps your version until you press **Restore default apps**.
 
+## Compatibility
+
+- **Required:** Jellyfin 12 or newer. No other plugin is needed.
+- **Optional plugins:** [Custom Menu Links](https://github.com/kylerobi/jellyfin-plugin-custom-menu-links) (a link to the guide in the sidebar), [Account Requests](https://github.com/kylerobi/jellyfin-plugin-account-requests) (a link in the approval email and welcome guide) and [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr) (open the guide after someone joins). Each is switched on from the settings page, in "Where people find the guide". Nothing breaks if one isn't installed.
+- **Tested with:** Jellyfin 12.4 in Docker, alone and together with every other plugin in the KyleRobi catalog at the time (12 plugins), a real Wizarr and a test mail server; the settings page, the guide, the sign-in link, the sidebar link, the approval email and the invite flow all worked. The "Add to home screen" button was tried on a real iPhone. Not tested: KefinTweaks, a custom Jellyfin theme beyond the example CSS in this repository, Seerr, real TVs and set-top boxes.
+
+## Security
+
+- `/guide` is public on purpose, so people can read it before they have an account. It shows only what you type into the settings page and the built-in app list; it shows nothing about your libraries or users.
+- Everything an administrator types into the settings is HTML-encoded, and links are only used if they start with `http://` or `https://`.
+- The page works without scripts; one small script adds the Copy button and scrolls to the steps on a phone.
+- The settings page and the "Where people find the guide" changes need an administrator. When you tick a place, the plugin adds its own link to the other plugin's settings (or the sign-in text) and removes only that link when you untick it. The sign-in link only touches the text between its own markers.
+- It makes no requests to other servers.
+
 ## Troubleshooting
 
 - **The guide shows the wrong address:** enter your public address under **Custom CSS and server address**. Left blank, the guide uses the address it was opened on.
