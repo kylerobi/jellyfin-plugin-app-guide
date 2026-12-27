@@ -1,6 +1,6 @@
-/* Matches a Jellyfin sign-in screen: the server's splash image drifting behind a dark box with green pill buttons.
+/* Matches a Jellyfin sign-in screen: the server's splash image drifting behind a dark box with green gradient pill buttons.
    The box is slightly see-through and blurs what's behind it, so the text stays easy to read over busy posters.
-   Change the greens (--acc, --acc2, --line-acc) to your theme colour. */
+   Change the greens (--acc, --acc2, --line-acc, and the button gradient at the end) to your theme colour. */
 html:root {
   --bg: #000;
   --box: #0b0d0cc7; /* last two characters: how solid the box is (ff = solid) */
@@ -34,3 +34,16 @@ html {
   100% { background-position: top left; }
 }
 @media (prefers-reduced-motion: reduce) { html { animation: none; } }
+/* Buttons and the "Recommended" tag: light-to-dark green gradient. Change #096b48 to your theme colour */
+.btn, .btn:hover, .addr .btn, .badge {
+  background:
+    radial-gradient(95% 110% at 0% 0%, color-mix(in oklab, #096b48 64%, #4df0ae), transparent),
+    radial-gradient(75% 85% at 100% 100%, color-mix(in oklab, #096b48 78%, #1fb5a8), transparent),
+    color-mix(in oklab, #096b48 42%, #02140f);
+}
+.btn {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 12px rgba(0, 0, 0, .4);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .45);
+  transition: filter .12s ease;
+}
+.btn:hover { filter: brightness(1.15); }
