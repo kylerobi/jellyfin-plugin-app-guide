@@ -9,7 +9,7 @@ A public page at `https://your-jellyfin/guide` that shows your users how to watc
 - **Quick Connect:** if it's on for your server, TVs and consoles get two ways to sign in, with a button to enter the code from the TV. Phones and computers get a **Sign in with a code instead** option. If it's off, the guide only mentions passwords.
 - **Sign-in link (optional):** adds a "How to watch on your devices" link to the sign-in page's login disclaimer. Anything else in the disclaimer is kept.
 - **Links in other plugins (optional):** tick a place in the settings and the guide adds its own link there; untick it and the link is taken out again. Nothing else in those plugins' settings changes.
-  - Sidebar menu, through [Custom Menu Links](https://github.com/kylerobi/jellyfin-plugin-custom-menu-links)
+  - Sidebar menu, through [Tabs and Menus](https://github.com/kylerobi/jellyfin-plugin-custom-tabs)
   - Approval email and welcome guide, through [Account Requests](https://github.com/kylerobi/jellyfin-plugin-account-requests)
 - **After an invite (optional):** [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr) can open the guide from Wizarr's setup steps or instead of them. Choose which in that plugin's settings, on the Sign-in and setup tab.
 - **Custom CSS:** the page uses Jellyfin's default dark look. Custom CSS is added after it; the quickest way is to change the variables on `html:root` (`--bg --box --card --field --line --fg --dim --acc --acc2 --on-acc --radius --btn-radius`). [examples/sign-in-screen.css](examples/sign-in-screen.css) puts the server's splash image behind a dark box with green buttons. Anyone who opens the guide can read the CSS.
@@ -94,7 +94,7 @@ Send someone straight to their steps, for example `https://your-jellyfin/guide?d
 ## Compatibility
 
 - **Required:** Jellyfin 12 or newer. No other plugin is needed.
-- **Optional plugins:** [Custom Menu Links](https://github.com/kylerobi/jellyfin-plugin-custom-menu-links) (a link to the guide in the sidebar), [Account Requests](https://github.com/kylerobi/jellyfin-plugin-account-requests) (a link in the approval email and welcome guide) and [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr) (open the guide after someone joins). Each is switched on from the settings page, in "Where people find the guide". Nothing breaks if one isn't installed.
+- **Optional plugins:** [Tabs and Menus](https://github.com/kylerobi/jellyfin-plugin-custom-tabs) 2.1 or newer, or the older Custom Menu Links (a link to the guide in the sidebar), [Account Requests](https://github.com/kylerobi/jellyfin-plugin-account-requests) (a link in the approval email and welcome guide) and [Wizarr Invites](https://github.com/kylerobi/jellyfin-plugin-wizarr) (open the guide after someone joins). Each is switched on from the settings page, in "Where people find the guide". Nothing breaks if one isn't installed.
 - **Tested with:** Jellyfin 12.4 in Docker, alone and together with every other plugin in the KyleRobi catalog at the time (12 plugins), a real Wizarr and a test mail server; the settings page, the guide, the sign-in link, the sidebar link, the approval email and the invite flow all worked. The "Add to home screen" button was tried on a real iPhone. Not tested: KefinTweaks, a custom Jellyfin theme beyond the example CSS in this repository, Seerr, real TVs and set-top boxes.
 
 ## Security
