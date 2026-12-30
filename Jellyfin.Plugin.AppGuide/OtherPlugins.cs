@@ -13,14 +13,19 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.AppGuide;
 
 /// <summary>
-/// Puts a link to the guide in the settings of other plugins: the sidebar (Custom Menu Links) and the approval email and
+/// Puts a link to the guide in the settings of other plugins: the sidebar (Tabs and Menus, or the older Custom Menu Links) and the approval email and
 /// welcome guide (Account Requests). Wizarr Invites has its own setting for the guide. Plugins can't reference each other's DLLs,
 /// so their settings are reached by name. A link is only taken out again when its box is unticked, and nothing else in
 /// those settings is touched.
 /// </summary>
 internal static class OtherPlugins
 {
-    private const string MenuLinks = "CustomMenuLinks";
+    /// <summary>
+    /// The plugins that can show a link in the sidebar, with their list of links. Custom Menu Links was merged into Tabs
+    /// and Menus (whose DLL is still called CustomTabs), so that one comes first while both are loaded.
+    /// </summary>
+    private static readonly (string Plugin, string Setting)[] MenuLinks = [("CustomTabs", "MenuLinks"), ("CustomMenuLinks", "Links")];
+
     private const string AccountRequests = "AccountRequests";
     private const string Wizarr = "Wizarr";
     private const string LinkText = "Get the apps";
@@ -40,7 +45,7 @@ internal static class OtherPlugins
     /// <summary>Which of the other plugins are here: "ready", "missing", or "old" when the installed version can't take the link.</summary>
     internal static object States() => new
     {
-        SidebarLink = State(MenuLinks, "Links"),
+        SidebarLink = State(MenuPlugin().Plugin, MenuPlugin().Setting),
         ApprovalEmailLink = State(AccountRequests, "ApproveBody"),
         WelcomeGuideLink = State(AccountRequests, "WelcomeSteps"),
         InviteSteps = State(Wizarr, "GuideMode")
@@ -52,7 +57,8 @@ internal static class OtherPlugins
         var menuUrl = (baseUrl ?? string.Empty).Trim().TrimEnd('/') + "/guide";
         lock (Gate)
         {
-            Change(MenuLinks, now.SidebarLink, before?.SidebarLink, (c, on) => SetMenuLink(c, menuUrl, on), logger);
+            var (menuPlugin, menuSetting) = MenuPlugin();
+            Change(menuPlugin, now.SidebarLink, before?.SidebarLink, (c, on) => SetMenuLink(c, menuSetting, menuUrl, on), logger);
             Change(AccountRequests, now.ApprovalEmailLink, before?.ApprovalEmailLink, SetEmail, logger);
             Change(AccountRequests, now.WelcomeGuideLink, before?.WelcomeGuideLink, SetWelcomeStep, logger);
         }
@@ -79,9 +85,23 @@ internal static class OtherPlugins
         }
     }
 
+    /// <summary>The first of the sidebar plugins that is here. Custom Tabs before version 2.1 has no list of links, so it doesn't count.</summary>
+    private static (string Plugin, string Setting) MenuPlugin()
+    {
+        foreach (var candidate in MenuLinks)
+        {
+            if (State(candidate.Plugin, candidate.Setting) == "ready")
+            {
+                return candidate;
+            }
+        }
+
+        return MenuLinks[^1];
+    }
+
     private static IHasPluginConfiguration? Find(string plugin) => AppDomain.CurrentDomain.GetAssemblies()
         .Where(a => a.GetName().Name == "Jellyfin.Plugin." + plugin)
-        .Select(a => a.GetType("Jellyfin.Plugin." + plugin + ".Plugin")?.GetProperty("Instance")?.GetValue(null) as IHasPluginConfiguration)
+        .Select(a => (a.GetType("Jellyfin.Plugin." + plugin + ".Plugin") ?? a.GetType("Jellyfin.Plugin." + plugin + "." + plugin + "Plugin"))?.GetProperty("Instance")?.GetValue(null) as IHasPluginConfiguration)
         .FirstOrDefault(p => p is not null);
 
     private static string State(string plugin, string setting) =>
@@ -92,9 +112,9 @@ internal static class OtherPlugins
     private static void Set(object o, string name, object value) => o.GetType().GetProperty(name)!.SetValue(o, value);
 
     /// <summary>A link to the guide that's already there is left as it is, so its name, icon and place can be changed.</summary>
-    private static bool SetMenuLink(object config, string url, bool on) => SetEntry(
+    private static bool SetMenuLink(object config, string setting, string url, bool on) => SetEntry(
         config,
-        "Links",
+        setting,
         x => string.Equals(Get<string?>(x, "Url")?.Trim(), url, StringComparison.OrdinalIgnoreCase),
         new() { ["Name"] = LinkText, ["Icon"] = "devices", ["Url"] = url },
         on);

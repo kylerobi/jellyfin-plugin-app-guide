@@ -16,7 +16,7 @@ Test builds are numbered `<latest release>.<100 + commit count>` (`0.1.0.<n>` be
 - `GuidePage.Render` builds the whole page; every admin-supplied value must be HTML-encoded, and links only if http/https.
 - The settings page must work in a real Jellyfin before any beta: load it, save, reload, and press **Save and open guide** (Docker `jellyfin/jellyfin:latest`, Playwright). Compiling does not catch script errors in `Web/configPage.html`.
 - `Api/Devices.cs` holds the devices, their built-in apps and the browser detection. Settings only store what differs from the built-in values, so defaults can improve in an update.
-- `OtherPlugins` puts guide links into other plugins' settings by reflection (their assembly name, `Plugin.Instance`, and the settings `Links`, `ApproveBody`, `WelcomeSteps`), so renaming those breaks it. It adds on save and at startup, and removes only when a box goes from ticked to unticked; removing must give back the exact earlier settings.
+- `OtherPlugins` puts guide links into other plugins' settings by reflection (their assembly name, `Plugin.Instance` or `CustomTabsPlugin.Instance`, and the settings `MenuLinks` of Tabs and Menus, `Links` of the older Custom Menu Links, `ApproveBody`, `WelcomeSteps`), so renaming those breaks it. It adds on save and at startup, and removes only when a box goes from ticked to unticked; removing must give back the exact earlier settings.
 - Wizarr Invites has its own `GuideMode` setting; it finds this plugin by its assembly name and sends people who just joined to `/guide?joined=1`, which adds the "account is ready" line. Keep both.
 - `LoginLink` only touches the text between its own markers in the login disclaimer.
 - **Add to home screen**: the guide links `/guide/app.webmanifest` (Jellyfin's own manifest with the server's name and its own id), so adding the guide page adds Jellyfin. The button only shows on the visitor's own phone and only at the address the guide gives out (`data-site`). iOS has no install API and `navigator.share` doesn't offer Add to Home Screen, so it opens a sheet with the taps left; where Safari keeps Share differs by iOS version and tab layout, so the steps cover each. `Api/PhonePictures.cs` draws the "Show me where" iPhone and Android screens as SVG.
@@ -30,3 +30,7 @@ Test builds are numbered `<latest release>.<100 + commit count>` (`0.1.0.<n>` be
 - Never delete or recreate a release after the workflow ran; never edit `manifest.json` by hand except to remove a broken entry or reword a changelog. A release's version can't be reused.
 - After any beta or release, refresh the catalog: `gh api -X POST repos/kylerobi/jellyfin-plugin-repo/actions/workflows/update-catalog.yml/dispatches -f ref=main`.
 - Changelogs are for users, in plain words (`Changelog:` lines in commit messages; `Changelog: none` to skip).
+
+## Tabs and Menus notice
+
+The settings page starts with a notice that asks for the Tabs and Menus plugin (`needsTabsAndMenus`). Every plugin of the catalog has the same block; its source is `docs/needs-tabs-and-menus.html` in jellyfin-plugin-tabs-and-menus. Change it there first, then copy it.

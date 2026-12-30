@@ -31,7 +31,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets the sign-in link text. Blank = the built-in one.</summary>
     public string LoginLinkText { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets a value indicating whether Custom Menu Links gets a guide link for the sidebar.</summary>
+    /// <summary>Gets or sets a value indicating whether Tabs and Menus (or Custom Menu Links) gets a guide link for the sidebar.</summary>
     public bool SidebarLink { get; set; }
 
     /// <summary>Gets or sets a value indicating whether Account Requests' approval email gets a guide link.</summary>
