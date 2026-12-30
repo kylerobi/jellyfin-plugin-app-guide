@@ -52,6 +52,8 @@ The settings page, and the links it can add to the sign-in page and the sidebar 
 
 Requires Jellyfin 12 or newer.
 
+**Tabs and Menus:** Jellyfin App Guide is meant to run together with [Tabs and Menus](https://github.com/kylerobi/jellyfin-plugin-tabs-and-menus). If that plugin is missing, the settings page offers to install it; if you still have Custom Tabs, it offers to replace it and keeps your tabs and settings. Jellyfin App Guide works without it too.
+
 ## Set it up
 
 Every device has an app and steps already, so the guide works as soon as it's installed.
